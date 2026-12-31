@@ -26,6 +26,9 @@ jobs:
         run: |
           sudo mkdir -p /opt/aegis
           git archive HEAD | sudo tar -x -C /opt/aegis
+          # GitHub's machine uses 127.0.0.2:443 itself, so the lab's website takes only 127.0.0.1 here.
+          sudo sed -i 's/"80:80", "443:443"/"127.0.0.1:80:80", "127.0.0.1:443:443"/' /opt/aegis/deploy/azure/lab-caddy-compose.yml
+          grep -q '127.0.0.1:443:443' /opt/aegis/deploy/azure/lab-caddy-compose.yml
           echo "ci-first" | sudo tee /opt/aegis/.deployed-version
           {
             grep -vE '^(ANTHROPIC_API_KEY|AEGIS_DB|AEGIS_ANALYSTS|AEGIS_MIN_ALERT_LEVEL)=' .env.example
