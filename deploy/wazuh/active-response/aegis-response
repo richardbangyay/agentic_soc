@@ -1,0 +1,189 @@
+#!/usr/bin/env python3
+# Ascend Aegis active response for Linux endpoints (Wazuh 4.x active-response protocol).
+# Install: /var/ossec/active-response/bin/aegis-response  (owner root:wazuh, mode 0750)
+#
+# Actions (first extra argument):
+#   block-ip <ip>      drop traffic to and from <ip> (chain AEGIS-BLOCK)
+#   unblock-ip <ip>    remove that block
+#   isolate            drop all traffic except loopback and the Wazuh manager (chain AEGIS-ISOLATE)
+#   release            end isolation
+#   disable-user <u>   lock the account, expire it, and end its sessions
+#   enable-user <u>    unlock the account
+# Every change lives in its own chain or is reversible with the paired action.
+import datetime
+import ipaddress
+import json
+import os
+import re
+import shutil
+import socket
+import subprocess
+import sys
+
+LOG = "/var/ossec/logs/active-responses.log"
+OSSEC_CONF = "/var/ossec/etc/ossec.conf"
+PROTECTED_USERS = {"root", "wazuh", "ossec"}
+
+
+def log(msg):
+    try:
+        with open(LOG, "a") as f:
+            f.write(f"{datetime.datetime.now().strftime('%Y/%m/%d %H:%M:%S')} aegis-response: {msg}\n")
+    except OSError:
+        pass
+
+
+def run(*cmd, check=True):
+    r = subprocess.run(cmd, capture_output=True, text=True)
+    if check and r.returncode != 0:
+        raise RuntimeError(f"{' '.join(cmd)} failed: {r.stderr.strip()}")
+    return r
+
+
+def tables_for(ip):
+    return "ip6tables" if ipaddress.ip_address(ip).version == 6 else "iptables"
+
+
+def ensure_chain(tool, chain, hooks):
+    if run(tool, "-n", "-L", chain, check=False).returncode != 0:
+        run(tool, "-N", chain)
+    for hook in hooks:
+        if run(tool, "-C", hook, "-j", chain, check=False).returncode != 0:
+            run(tool, "-I", hook, "1", "-j", chain)
+
+
+def block_ip(ip, add=True):
+    ipaddress.ip_address(ip)  # validates
+    tool = tables_for(ip)
+    if not shutil.which(tool):
+        raise RuntimeError(f"{tool} not found")
+    ensure_chain(tool, "AEGIS-BLOCK", ["INPUT", "OUTPUT", "FORWARD"])
+    for flag in ("-s", "-d"):
+        exists = run(tool, "-C", "AEGIS-BLOCK", flag, ip, "-j", "DROP", check=False).returncode == 0
+        if add and not exists:
+            run(tool, "-A", "AEGIS-BLOCK", flag, ip, "-j", "DROP")
+        elif not add and exists:
+            run(tool, "-D", "AEGIS-BLOCK", flag, ip, "-j", "DROP")
+
+
+def manager_ips():
+    with open(OSSEC_CONF) as f:
+        conf = f.read()
+    ips = set()
+    for addr in re.findall(r"<address>\s*([^<\s]+)\s*</address>", conf):
+        try:
+            ips.add(str(ipaddress.ip_address(addr)))
+        except ValueError:
+            ips.update(i[4][0] for i in socket.getaddrinfo(addr, None, socket.AF_INET))
+    if not ips:
+        raise RuntimeError("could not find the Wazuh manager address; refusing to isolate")
+    return sorted(ips)
+
+
+def isolate():
+    mgr = manager_ips()
+    tool = "iptables"
+    if run(tool, "-n", "-L", "AEGIS-ISOLATE", check=False).returncode == 0:
+        run(tool, "-F", "AEGIS-ISOLATE")
+    else:
+        run(tool, "-N", "AEGIS-ISOLATE")
+    run(tool, "-A", "AEGIS-ISOLATE", "-i", "lo", "-j", "RETURN")
+    run(tool, "-A", "AEGIS-ISOLATE", "-o", "lo", "-j", "RETURN")
+    for ip in mgr:
+        run(tool, "-A", "AEGIS-ISOLATE", "-s", ip, "-j", "RETURN")
+        run(tool, "-A", "AEGIS-ISOLATE", "-d", ip, "-j", "RETURN")
+    run(tool, "-A", "AEGIS-ISOLATE", "-j", "DROP")
+    for hook in ("INPUT", "OUTPUT", "FORWARD"):
+        if run(tool, "-C", hook, "-j", "AEGIS-ISOLATE", check=False).returncode != 0:
+            run(tool, "-I", hook, "1", "-j", "AEGIS-ISOLATE")
+    if shutil.which("ip6tables"):  # no IPv6 except loopback while isolated
+        if run("ip6tables", "-n", "-L", "AEGIS-ISOLATE", check=False).returncode != 0:
+            run("ip6tables", "-N", "AEGIS-ISOLATE")
+            run("ip6tables", "-A", "AEGIS-ISOLATE", "-i", "lo", "-j", "RETURN")
+            run("ip6tables", "-A", "AEGIS-ISOLATE", "-o", "lo", "-j", "RETURN")
+            run("ip6tables", "-A", "AEGIS-ISOLATE", "-j", "DROP")
+        for hook in ("INPUT", "OUTPUT", "FORWARD"):
+            if run("ip6tables", "-C", hook, "-j", "AEGIS-ISOLATE", check=False).returncode != 0:
+                run("ip6tables", "-I", hook, "1", "-j", "AEGIS-ISOLATE")
+    return mgr
+
+
+def release():
+    for tool in ("iptables", "ip6tables"):
+        if not shutil.which(tool):
+            continue
+        for hook in ("INPUT", "OUTPUT", "FORWARD"):
+            while run(tool, "-C", hook, "-j", "AEGIS-ISOLATE", check=False).returncode == 0:
+                run(tool, "-D", hook, "-j", "AEGIS-ISOLATE")
+        if run(tool, "-n", "-L", "AEGIS-ISOLATE", check=False).returncode == 0:
+            run(tool, "-F", "AEGIS-ISOLATE")
+            run(tool, "-X", "AEGIS-ISOLATE")
+
+
+def user_action(user, disable):
+    if not re.fullmatch(r"[A-Za-z0-9._-]{1,64}", user) or user in PROTECTED_USERS:
+        raise RuntimeError(f"refusing to change account {user!r}")
+    if disable:
+        run("usermod", "-L", "-e", "1", user)
+        run("pkill", "-KILL", "-u", user, check=False)
+    else:
+        run("usermod", "-U", "-e", "", user)
+
+
+def main():
+    line = sys.stdin.readline()
+    msg = json.loads(line)
+    params = msg.get("parameters", {})
+    args = [str(a) for a in params.get("extra_args", [])]
+    command = msg.get("command", "add")
+    if not args:
+        log(f"no action given: {line.strip()[:300]}")
+        return 1
+    action = args[0]
+
+    if command == "add":
+        # Wazuh protocol: announce keys, then wait for continue/abort from wazuh-execd.
+        keys = [action] + args[1:2]
+        print(json.dumps({"version": 1, "origin": {"name": "aegis-response", "module": "active-response"},
+                          "command": "check_keys", "parameters": {"keys": keys}}), flush=True)
+        reply = sys.stdin.readline()
+        try:
+            if json.loads(reply).get("command") == "abort":
+                log(f"{action} aborted by execd (duplicate)")
+                return 0
+        except ValueError:
+            pass
+    elif command == "delete":
+        return 0  # Aegis actions are undone with their paired action, not by timeout.
+
+    try:
+        if action == "block-ip":
+            block_ip(args[1], True)
+        elif action == "unblock-ip":
+            block_ip(args[1], False)
+        elif action == "isolate":
+            mgr = isolate()
+            log(f"isolated; manager allowed: {mgr}")
+        elif action == "release":
+            release()
+        elif action == "disable-user":
+            user_action(args[1], True)
+        elif action == "enable-user":
+            user_action(args[1], False)
+        else:
+            log(f"unknown action {action}")
+            return 1
+        alert = params.get("alert", {})
+        log(f"{action} {' '.join(args[1:])} ok (case {alert.get('data', {}).get('aegis_case')}, "
+            f"action {alert.get('data', {}).get('aegis_action')})")
+        return 0
+    except Exception as e:  # noqa: BLE001
+        log(f"{action} failed: {e}")
+        return 1
+
+
+if __name__ == "__main__":
+    if os.geteuid() != 0:
+        log("must run as root")
+        sys.exit(1)
+    sys.exit(main())

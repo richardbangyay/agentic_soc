@@ -1,0 +1,7 @@
+# HTTPS in front of the Aegis console on the Azure lab server. AEGIS_HOSTS is a comma-separated list of the
+# names the lab answers on: the server's Azure DNS name plus any custom domains (lab-server.sh domain add).
+# Caddy gets a free Let's Encrypt certificate for each name and renews it automatically. A custom domain gets
+# its certificate as soon as its DNS record points at this server; until then the other names keep working.
+{$AEGIS_HOSTS} {
+	reverse_proxy aegis-console:8080
+}

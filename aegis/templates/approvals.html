@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% block body %}<h1>Approval queue</h1>
+<p class="muted">Agents propose; nothing runs on an endpoint until a person approves it here. Approving runs the action through Wazuh active response right away.</p>
+{% if actions %}{% include "_actions.html" %}{% else %}<p class="muted">Nothing pending.</p>{% endif %}
+<h2>Recent decisions</h2>{% set actions = recent %}{% include "_actions.html" %}{% endblock %}

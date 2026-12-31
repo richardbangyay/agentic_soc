@@ -1,0 +1,20 @@
+# Joins the network created by vendor/wazuh-docker/single-node.
+services:
+  web01:
+    build:
+      context: .
+      additional_contexts:
+        ar: ../wazuh/active-response
+    container_name: aegis-lab-web01
+    hostname: web-01
+    cap_add: [NET_ADMIN]   # lets the active response manage iptables
+    restart: unless-stopped
+    volumes:
+      - ../../.enrollment:/run/aegis-enrollment:ro   # the Wazuh enrollment password (deploy/wazuh/enrollment.sh)
+    networks:
+      wazuh:
+        aliases: [web-01]   # lab/simulate.sh connects to web-01 by this name
+networks:
+  wazuh:
+    external: true
+    name: single-node_default

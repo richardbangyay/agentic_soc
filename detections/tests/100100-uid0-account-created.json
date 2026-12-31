@@ -1,0 +1,6 @@
+{
+  "cases": [
+    {"log": "Dec  6 14:06:30 web-01 useradd[23011]: new user: name=sysupdate, UID=0, GID=0, home=/var/tmp/.s, shell=/bin/bash, from=/dev/pts/1", "log_format": "syslog", "expect_rule_id": "100100"},
+    {"log": "Dec  6 14:06:30 web-01 useradd[23011]: new user: name=alice, UID=1001, GID=1001, home=/home/alice, shell=/bin/bash, from=/dev/pts/1", "log_format": "syslog", "expect_not_rule_id": "100100"}
+  ]
+}

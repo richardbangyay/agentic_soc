@@ -1,0 +1,33 @@
+# Runs the Aegis agent worker and analyst console next to the lab Wazuh stack.
+# Usage: docker compose -f deploy/aegis-compose.yml --env-file .env up -d --build
+services:
+  aegis-console:
+    build: &build
+      context: ..
+      args:
+        AEGIS_BUILD_VERSION: ${AEGIS_BUILD_VERSION:-unknown}   # shown by lab status
+    command: ["aegis", "serve", "--host", "0.0.0.0", "--port", "8080"]
+    env_file: ../.env
+    environment:
+      WAZUH_API_URL: https://wazuh.manager:55000
+      WAZUH_INDEXER_URL: https://wazuh.indexer:9200
+    ports: ["127.0.0.1:8080:8080"]   # put a TLS reverse proxy in front before exposing it
+    volumes: [aegis-data:/data]
+    networks: [wazuh]
+    restart: unless-stopped
+  aegis-worker:
+    build: *build
+    command: ["aegis", "worker"]
+    env_file: ../.env
+    environment:
+      WAZUH_API_URL: https://wazuh.manager:55000
+      WAZUH_INDEXER_URL: https://wazuh.indexer:9200
+    volumes: [aegis-data:/data]
+    networks: [wazuh]
+    restart: unless-stopped
+volumes:
+  aegis-data:
+networks:
+  wazuh:
+    external: true
+    name: single-node_default

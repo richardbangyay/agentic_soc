@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block body %}<h1>Detection engineering</h1>
+{% if not readonly %}<form method="post" action="/detections"><textarea name="request_text" rows="3" placeholder="Describe what to detect, or paste a threat report or case number" required></textarea><br><button>Ask detection agent for a draft</button></form>{% endif %}
+<p class="muted">Drafts are written to detections/drafts/. Promote a reviewed draft with <code>aegis detections promote &lt;dir&gt;</code> and merge it through a pull request; CI validates every rule.</p>
+<h2>Drafts</h2><table><tr><th>#</th><th>Name</th><th>Status</th><th>Source</th><th>Created</th></tr>
+{% for d in detections %}<tr><td><a href="/detections/{{d.id}}">{{d.id}}</a></td><td>{{d.name}}</td><td>{{d.status}}</td><td>{{d.source}}</td><td class="muted">{{d.created_at}}</td></tr>{% endfor %}</table>
+<h2>Rules in production (detections/rules)</h2><ul>{% for r in rules %}<li>{{r}}</li>{% endfor %}</ul>{% endblock %}

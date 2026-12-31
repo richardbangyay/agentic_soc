@@ -1,0 +1,52 @@
+{
+ "cases": [
+  {
+   "log": "{\"integration\":\"jamf\",\"simulated\":true,\"source\":\"AegisIQ iPad simulator (not a real device)\",\"jamf\":{\"event\":\"MobileDeviceEnrolled\",\"webhook_id\":901,\"event_time_ms\":1797015412162,\"device\":{\"name\":\"SIM-EFB-iPad-C-FDMO\",\"serial\":\"SIMF0RDEM0001\",\"model\":\"iPad Air 13-inch (M2)\",\"os_version\":\"18.6\",\"username\":\"first.officer.demo\",\"ip\":\"10.20.30.41\",\"udid\":\"00000000-SIMULATED-EFB-0000000000001\",\"jamf_id\":9001},\"efb_app_id\":\"com.foreflight.ForeFlightMobile\",\"posture\":{\"os_version\":\"18.6\",\"passcode_present\":true,\"jailbreak_detected\":false,\"lost_mode\":false,\"supervised\":true},\"finding\":\"none\"},\"note\":\"This event is about an iPad managed by Jamf Pro, not a Wazuh agent. Wazuh lists it under the Wazuh manager (agent 000) only because the manager received it; never propose actions against agent 000. Containment for an iPad is done by people in Jamf (Lost Mode, re-enroll, wipe) and in flight operations (take the iPad out of EFB use).\"}",
+   "log_format": "json",
+   "location": "API-Webhook",
+   "expect_rule_id": "100200"
+  },
+  {
+   "log": "{\"integration\":\"jamf\",\"simulated\":true,\"source\":\"AegisIQ iPad simulator (not a real device)\",\"jamf\":{\"event\":\"MobileDeviceUnEnrolled\",\"webhook_id\":906,\"event_time_ms\":1797015412162,\"device\":{\"name\":\"SIM-EFB-iPad-C-FDMO\",\"serial\":\"SIMF0RDEM0001\",\"model\":\"iPad Air 13-inch (M2)\",\"os_version\":\"17.4\",\"username\":\"first.officer.demo\",\"ip\":\"10.20.30.41\",\"udid\":\"00000000-SIMULATED-EFB-0000000000001\",\"jamf_id\":9001},\"efb_app_id\":\"com.foreflight.ForeFlightMobile\",\"finding\":\"unenrolled\",\"detail\":\"The iPad left Jamf management (its MDM profile was removed or it was unmanaged), so its EFB settings and restrictions no longer apply.\"},\"note\":\"This event is about an iPad managed by Jamf Pro, not a Wazuh agent. Wazuh lists it under the Wazuh manager (agent 000) only because the manager received it; never propose actions against agent 000. Containment for an iPad is done by people in Jamf (Lost Mode, re-enroll, wipe) and in flight operations (take the iPad out of EFB use).\"}",
+   "log_format": "json",
+   "location": "API-Webhook",
+   "expect_rule_id": "100201"
+  },
+  {
+   "log": "{\"integration\":\"jamf\",\"simulated\":true,\"source\":\"AegisIQ iPad simulator (not a real device)\",\"jamf\":{\"event\":\"MobileDeviceInventoryCompleted\",\"webhook_id\":905,\"event_time_ms\":1797015412162,\"device\":{\"name\":\"SIM-EFB-iPad-C-FDMO\",\"serial\":\"SIMF0RDEM0001\",\"model\":\"iPad Air 13-inch (M2)\",\"os_version\":\"17.4\",\"username\":\"first.officer.demo\",\"ip\":\"10.20.30.41\",\"udid\":\"00000000-SIMULATED-EFB-0000000000001\",\"jamf_id\":9001},\"efb_app_id\":\"com.foreflight.ForeFlightMobile\",\"posture\":{\"os_version\":\"17.4\",\"passcode_present\":true,\"jailbreak_detected\":true,\"lost_mode\":false,\"supervised\":true},\"finding\":\"jailbroken\",\"detail\":\"Jamf reports the iPad as jailbroken. iPadOS protections can no longer be trusted.\"},\"note\":\"This event is about an iPad managed by Jamf Pro, not a Wazuh agent. Wazuh lists it under the Wazuh manager (agent 000) only because the manager received it; never propose actions against agent 000. Containment for an iPad is done by people in Jamf (Lost Mode, re-enroll, wipe) and in flight operations (take the iPad out of EFB use).\"}",
+   "log_format": "json",
+   "location": "API-Webhook",
+   "expect_rule_id": "100202"
+  },
+  {
+   "log": "{\"integration\":\"jamf\",\"simulated\":true,\"source\":\"AegisIQ iPad simulator (not a real device)\",\"jamf\":{\"event\":\"MobileDeviceInventoryCompleted\",\"webhook_id\":904,\"event_time_ms\":1797015412162,\"device\":{\"name\":\"SIM-EFB-iPad-C-FDMO\",\"serial\":\"SIMF0RDEM0001\",\"model\":\"iPad Air 13-inch (M2)\",\"os_version\":\"17.4\",\"username\":\"first.officer.demo\",\"ip\":\"10.20.30.41\",\"udid\":\"00000000-SIMULATED-EFB-0000000000001\",\"jamf_id\":9001},\"efb_app_id\":\"com.foreflight.ForeFlightMobile\",\"posture\":{\"os_version\":\"17.4\",\"passcode_present\":false,\"jailbreak_detected\":false,\"lost_mode\":false,\"supervised\":true},\"finding\":\"no_passcode\",\"detail\":\"The iPad has no passcode, so anyone holding it can open the EFB and its data.\"},\"note\":\"This event is about an iPad managed by Jamf Pro, not a Wazuh agent. Wazuh lists it under the Wazuh manager (agent 000) only because the manager received it; never propose actions against agent 000. Containment for an iPad is done by people in Jamf (Lost Mode, re-enroll, wipe) and in flight operations (take the iPad out of EFB use).\"}",
+   "log_format": "json",
+   "location": "API-Webhook",
+   "expect_rule_id": "100203"
+  },
+  {
+   "log": "{\"integration\":\"jamf\",\"simulated\":true,\"source\":\"AegisIQ iPad simulator (not a real device)\",\"jamf\":{\"event\":\"MobileDeviceInventoryCompleted\",\"webhook_id\":902,\"event_time_ms\":1797015412162,\"device\":{\"name\":\"SIM-EFB-iPad-C-FDMO\",\"serial\":\"SIMF0RDEM0001\",\"model\":\"iPad Air 13-inch (M2)\",\"os_version\":\"17.4\",\"username\":\"first.officer.demo\",\"ip\":\"10.20.30.41\",\"udid\":\"00000000-SIMULATED-EFB-0000000000001\",\"jamf_id\":9001},\"efb_app_id\":\"com.foreflight.ForeFlightMobile\",\"posture\":{\"os_version\":\"17.4\",\"passcode_present\":true,\"jailbreak_detected\":false,\"lost_mode\":false,\"supervised\":true},\"finding\":\"os_outdated\",\"detail\":\"The iPad runs an iPadOS version below the fleet's EFB baseline.\"},\"note\":\"This event is about an iPad managed by Jamf Pro, not a Wazuh agent. Wazuh lists it under the Wazuh manager (agent 000) only because the manager received it; never propose actions against agent 000. Containment for an iPad is done by people in Jamf (Lost Mode, re-enroll, wipe) and in flight operations (take the iPad out of EFB use).\"}",
+   "log_format": "json",
+   "location": "API-Webhook",
+   "expect_rule_id": "100204"
+  },
+  {
+   "log": "{\"integration\":\"jamf\",\"simulated\":true,\"source\":\"AegisIQ iPad simulator (not a real device)\",\"jamf\":{\"event\":\"MobileDeviceInventoryCompleted\",\"webhook_id\":903,\"event_time_ms\":1797015412162,\"device\":{\"name\":\"SIM-EFB-iPad-C-FDMO\",\"serial\":\"SIMF0RDEM0001\",\"model\":\"iPad Air 13-inch (M2)\",\"os_version\":\"17.4\",\"username\":\"first.officer.demo\",\"ip\":\"10.20.30.41\",\"udid\":\"00000000-SIMULATED-EFB-0000000000001\",\"jamf_id\":9001},\"efb_app_id\":\"com.foreflight.ForeFlightMobile\",\"posture\":{\"os_version\":\"17.4\",\"passcode_present\":true,\"jailbreak_detected\":false,\"lost_mode\":false,\"supervised\":true},\"finding\":\"efb_app_missing\",\"detail\":\"The EFB app is no longer installed on the iPad.\"},\"note\":\"This event is about an iPad managed by Jamf Pro, not a Wazuh agent. Wazuh lists it under the Wazuh manager (agent 000) only because the manager received it; never propose actions against agent 000. Containment for an iPad is done by people in Jamf (Lost Mode, re-enroll, wipe) and in flight operations (take the iPad out of EFB use).\"}",
+   "log_format": "json",
+   "location": "API-Webhook",
+   "expect_rule_id": "100205"
+  },
+  {
+   "log": "{\"integration\":\"jamf\",\"simulated\":true,\"source\":\"AegisIQ iPad simulator (not a real device)\",\"jamf\":{\"event\":\"MobileDeviceInventoryCompleted\",\"webhook_id\":901,\"event_time_ms\":1797015412162,\"device\":{\"name\":\"SIM-EFB-iPad-C-FDMO\",\"serial\":\"SIMF0RDEM0001\",\"model\":\"iPad Air 13-inch (M2)\",\"os_version\":\"18.6\",\"username\":\"first.officer.demo\",\"ip\":\"10.20.30.41\",\"udid\":\"00000000-SIMULATED-EFB-0000000000001\",\"jamf_id\":9001},\"efb_app_id\":\"com.foreflight.ForeFlightMobile\",\"posture\":{\"os_version\":\"18.6\",\"passcode_present\":true,\"jailbreak_detected\":false,\"lost_mode\":false,\"supervised\":true},\"finding\":\"lost_mode\"},\"note\":\"This event is about an iPad managed by Jamf Pro, not a Wazuh agent. Wazuh lists it under the Wazuh manager (agent 000) only because the manager received it; never propose actions against agent 000. Containment for an iPad is done by people in Jamf (Lost Mode, re-enroll, wipe) and in flight operations (take the iPad out of EFB use).\"}",
+   "log_format": "json",
+   "location": "API-Webhook",
+   "expect_rule_id": "100206"
+  },
+  {
+   "log": "{\"integration\": \"aws\", \"jamf\": {\"finding\": \"jailbroken\"}}",
+   "log_format": "json",
+   "location": "API-Webhook",
+   "expect_not_rule_id": "100202"
+  }
+ ]
+}

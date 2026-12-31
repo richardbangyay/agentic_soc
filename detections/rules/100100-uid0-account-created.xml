@@ -1,0 +1,13 @@
+<group name="aegis,persistence,">
+  <!-- A new local account with UID 0 is a second root account: almost always a backdoor. -->
+  <rule id="100100" level="13">
+    <if_sid>5902</if_sid>
+    <match>UID=0,</match>
+    <description>Aegis: new account created with UID 0 (hidden root account)</description>
+    <mitre>
+      <id>T1136.001</id>
+      <id>T1078.003</id>
+    </mitre>
+    <group>pci_dss_10.2.5,pci_dss_8.1.2,nist_800_53_AC.2,</group>
+  </rule>
+</group>

@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block body %}<h1>Devices</h1>
+<p class="muted">The computers that report to this server. <b>Real device</b> is a physical computer. <b>Lab computer</b> is a test computer inside the lab server.</p>
+{% if problem %}<p class="card" style="border-color:var(--high)">{{ problem }}</p>{% endif %}
+<table><tr><th>Computer</th><th>Kind</th><th>Status</th><th>Isolated</th><th>System</th><th>Last check-in</th><th>Agent</th></tr>
+{% for d in devices %}<tr><td><b>{{ d.name }}</b> <span class="muted">{{ d.id }}</span></td><td><span class="badge">{{ d.kind }}</span></td>
+<td>{% if d.online %}<span class="risk-low">&#9679; {{ d.status }}</span>{% else %}<span class="risk-high">&#9679; {{ d.status }}</span>{% endif %}</td>
+<td>{% if d.isolated %}<b class="risk-medium">Isolated</b>{% else %}No{% endif %}</td><td>{{ d.system }}</td><td>{{ d.last_seen or '–' }}</td><td>{{ d.version or '–' }}</td></tr>
+{% else %}{% if not problem %}<tr><td colspan="7" class="muted">No computers have joined yet.</td></tr>{% endif %}{% endfor %}</table>
+<h2>AI spending today</h2>
+<p{% if budget and spent >= 0.8 * budget %} class="card" style="border-color:var(--high)"{% endif %}>US${{ '%.2f'|format(spent) }}{% if budget %} of the US${{ '%.2f'|format(budget) }} daily cap.
+{% if spent >= budget %}<b class="risk-high">The cap is reached: the agents are paused until midnight UTC.</b>{% elif spent >= 0.8 * budget %}<b class="risk-medium">Over 80% of the cap is used. The agents pause when it is reached.</b>{% endif %}{% else %}. No daily cap is set.{% endif %}</p>
+{% endblock %}

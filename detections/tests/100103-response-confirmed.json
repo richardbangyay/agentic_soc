@@ -1,0 +1,8 @@
+{
+ "cases": [
+  {"log": "2026/12/25 14:03:11 aegis-response: release  ok (case 3, action 12)", "expect_rule_id": 100103},
+  {"log": "2026/12/25 14:03:11 aegis-response: block-ip 203.0.113.45 ok (case 3, action 13)", "expect_rule_id": 100103},
+  {"log": "2026/12/25 14:03:11 aegis-response: release failed: access denied", "expect_not_rule_id": 100103},
+  {"log": "2026/12/25 14:03:11 aegis-response: isolated; manager allowed: 203.0.113.9", "expect_not_rule_id": 100103}
+ ]
+}

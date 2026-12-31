@@ -1,0 +1,9 @@
+[Unit]
+Description=Aegis lab watchdog (keeps the console and cases page up)
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash /opt/aegis/deploy/azure/lab-watchdog.sh
+TimeoutStartSec=600

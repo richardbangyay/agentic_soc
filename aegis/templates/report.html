@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block title %}{{ product }} report {{r.id}}{% endblock %}{% block body %}<h1>Security report {{r.id}} <span class="muted">({{ 'signed off' if r.status != 'draft' else 'draft' }})</span></h1>
+<p><b>Reporting period:</b> {{r.period_start}} to {{r.period_end}}{% if r.approved_by %} · <b>Signed off by</b> {{r.approved_by}}{% endif %}</p>
+{% if lab or demo or showcase %}<p class="card" style="border-color:var(--med)"><b>Simulation.</b> This report covers an {{ product }} lab or demo environment. Its attacks and devices are synthetic; it describes no real customer, fleet or incident.</p>{% endif %}
+<p class="noprint">{% if r.status == 'draft' and not readonly %}<form class="inline" method="post" action="/reports/{{r.id}}/approve"><button>Sign off this report</button></form> {% endif %}
+<button type="button" class="secondary" id="print-report">Print or save as PDF</button></p>
+<pre>{{r.narrative}}</pre><h2>Metrics</h2><pre>{{r.metrics|pretty}}</pre>
+<script nonce="{{ request.state.csp_nonce }}">document.getElementById("print-report").addEventListener("click", function () { window.print(); });</script>
+{% endblock %}

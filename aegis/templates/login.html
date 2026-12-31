@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in · {{ product }}</title>
+{% if product == "AegisIQ" %}<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20200%20220%22%3E%3Cpath%20d%3D%22M86%2020%20L30%2044%20L30%20108%20C30%20156%2064%20186%20100%20206%22%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%2212%22%20stroke-linejoin%3D%22miter%22%20stroke-linecap%3D%22butt%22/%3E%3Cpath%20d%3D%22M114%2020%20L170%2044%20L170%20108%20C170%20156%20136%20186%20100%20206%22%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%2212%22%20stroke-linejoin%3D%22miter%22%20stroke-linecap%3D%22butt%22/%3E%3Cpath%20d%3D%22M100%20192%20L100%2066%22%20stroke%3D%22%238fc1ff%22%20stroke-width%3D%229%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M100%20170%20L72%20142%20L72%2096%22%20fill%3D%22none%22%20stroke%3D%22%238fc1ff%22%20stroke-width%3D%228%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3Cpath%20d%3D%22M100%20170%20L128%20142%20L128%2096%22%20fill%3D%22none%22%20stroke%3D%22%238fc1ff%22%20stroke-width%3D%228%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3Ccircle%20cx%3D%2272%22%20cy%3D%2290%22%20r%3D%229%22%20fill%3D%22%238fc1ff%22/%3E%3Ccircle%20cx%3D%22128%22%20cy%3D%2290%22%20r%3D%229%22%20fill%3D%22%238fc1ff%22/%3E%3Ccircle%20cx%3D%22100%22%20cy%3D%2256%22%20r%3D%2214%22%20fill%3D%22%23D4862E%22/%3E%3C/svg%3E">{% endif %}
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;
+font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;background:#0f1419;color:#e6edf3}
+.box{width:360px;max-width:92vw;background:#171e26;border:1px solid #26313d;border-radius:12px;padding:28px}
+.brand{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:6px;color:#e6edf3;text-decoration:none}
+.brand .mark{width:34px;height:37px}.brand .word{font-weight:300;letter-spacing:.28em;margin-right:-.1em;font-size:20px}
+.brand .iq{font-weight:700;color:#D4862E;font-size:20px}
+p.sub{text-align:center;color:#8b98a5;margin:0 0 20px}
+label{display:block;font-size:13px;color:#8b98a5;margin:12px 0 4px}
+input{width:100%;background:#0b0f13;color:#e6edf3;border:1px solid #26313d;border-radius:6px;padding:10px;font-size:15px}
+button{width:100%;margin-top:20px;background:#D4862E;color:#1a1004;border:0;border-radius:6px;padding:11px;font-weight:700;font-size:15px;cursor:pointer}
+button:hover{background:#e89a40}
+.msg{border-radius:6px;padding:9px 12px;margin-bottom:8px;font-size:14px}
+.warn{background:rgba(246,213,92,.12);border:1px solid #f6d55c}.ok{background:rgba(111,207,151,.12);border:1px solid #6fcf97}.err{background:rgba(255,92,92,.12);border:1px solid #ff5c5c}
+.foot{margin-top:18px;color:#8b98a5;font-size:12px;text-align:center}
+</style></head><body>
+<form class="box" method="post" action="/login">
+{% include "_logo.html" %}
+<p class="sub">Sign in to the {% if showcase %}{{ product }} demo{% elif banner %}{{ product }} live lab{% else %}{{ product }} console{% endif %}</p>
+{% if signed_out %}<div class="msg ok">You're signed out.</div>{% endif %}
+{% if timed_out %}<div class="msg warn">For security, you were signed out after {{ idle_minutes }} minutes without activity. Sign in again to carry on.</div>{% endif %}
+{% if error %}<div class="msg err">{{ error }}</div>{% endif %}
+<input type="hidden" name="next" value="{{ next }}">
+<label for="u">Username</label><input id="u" name="username" autocomplete="username" autocapitalize="none" required autofocus>
+<label for="p">Password</label><input id="p" name="password" type="password" autocomplete="current-password" required>
+<button type="submit">Sign in</button>
+<div class="foot">by Ascend Aegis</div>
+</form></body></html>

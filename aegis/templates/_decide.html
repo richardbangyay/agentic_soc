@@ -1,0 +1,7 @@
+{# Decision controls for one pending action `a`. The same labels on every page: "Approve and run" (default,
+   first) and "Decline", which needs a reason. View-only logins see who has to decide instead. #}
+{% if readonly %}<p class="muted" style="margin:8px 0 0">Waiting for an approver. Your login is view-only, so you can't decide.</p>
+{% else %}<p class="muted consequence">{% if demo or showcase %}<b>Approve and run</b> records the action as simulated: nothing is changed on a real computer.{% else %}<b>Approve and run</b> carries this action out on the target computer straight away.{% endif %} <b>Decline</b> runs nothing and records your reason in the audit log.</p>
+<div class="decide"><form class="inline" method="post" action="/actions/{{a.id}}/decide"><input type="hidden" name="next_url" value="{{ next_url or '/approvals' }}"><input type="hidden" name="decision" value="approve"><button type="submit">Approve and run</button></form>
+<details class="decline"><summary>Decline</summary><form method="post" action="/actions/{{a.id}}/decide"><input type="hidden" name="next_url" value="{{ next_url or '/approvals' }}"><input type="hidden" name="decision" value="reject">
+<textarea name="note" rows="2" required placeholder="Why are you declining? (required, saved in the audit log)"></textarea><button class="secondary" type="submit">Decline this action</button></form></details></div>{% endif %}

@@ -1,0 +1,3 @@
+{% extends "base.html" %}{% block body %}<h1>Draft {{d.id}}: {{d.name}}</h1><p>{{d.status}} · {{d.source}} · MITRE {{d.mitre|join(', ')}}</p>
+<h2>Rationale</h2><pre>{{d.rationale}}</pre><h2>Rule</h2><pre>{{d.rule_xml}}</pre>
+<h2>Test cases</h2><pre>{{d.test_events|pretty}}</pre><h2>Validation</h2><pre>{{d.test_result|pretty}}</pre>{% endblock %}

@@ -1,0 +1,89 @@
+{% extends "base.html" %}{% block body %}
+<style>
+.ex{max-width:900px;margin:auto}.ex .top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.ex .viewlink{font-size:13px}.ex h1{font-size:24px;margin:6px 0 4px}.ex h2{font-size:17px;margin:26px 0 10px}
+.pill{display:inline-block;padding:3px 12px;border-radius:14px;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.pill.critical{background:var(--crit);color:#160303}.pill.high{background:var(--high);color:#1a0d00}
+.pill.medium{background:var(--med);color:#1a1600}.pill.low{background:var(--low);color:#03140a}
+.ex .meta{color:var(--muted);margin:6px 0 0}.ex .lead{font-size:16px;line-height:1.65;background:var(--panel);
+border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px;padding:16px 18px;margin-top:16px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:16px}
+.facts .card .n{font-size:18px}.facts .card .v{font-size:15px;font-weight:600;word-break:break-word}
+.steps{list-style:none;padding:0;margin:0;border-left:2px solid var(--line)}.steps li{position:relative;padding:0 0 14px 20px}
+.steps li:before{content:"";position:absolute;left:-7px;top:5px;width:12px;height:12px;border-radius:50%;background:var(--accent)}
+.steps .t{color:var(--muted);font-size:12px}.acts{display:grid;gap:12px}
+.act{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+.act .what{font-size:16px;font-weight:600}.act .why{margin:6px 0;line-height:1.55}.act .row{display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:13px}
+.state{padding:2px 10px;border-radius:10px;font-size:12px;font-weight:600}.state.wait{background:var(--high);color:#1a0d00}
+.state.ok{background:var(--low);color:#03140a}.state.no{background:var(--line);color:var(--text)}
+.flow{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.flow span{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:3px 10px;font-size:12px}
+.flow span.done{border-color:var(--low);color:var(--low)}
+.decision{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 18px;margin-top:16px;background:var(--panel);
+border:1px solid var(--accent);border-radius:8px;padding:14px 18px}.decision .wide{grid-column:1/-1}.decision .l{color:var(--muted);font-size:12px}
+.decision .v{font-size:15px;font-weight:600}
+details summary{cursor:pointer;margin:4px 0}details p,details ul{margin-top:6px}
+</style>
+<div class="casetop"><a href="/cases">&larr; All cases</a>
+{% set current = 'exec' %}{% include "_viewswitch.html" %}</div>
+<div class="ex">
+
+<p style="margin:14px 0 0"><span class="pill {{c.severity}}">{{c.severity}}</span>
+{% if x.assessment %}&nbsp;<b>{{x.assessment}}</b>{% endif %}</p>
+<h1>{{c.title}}</h1>
+<p class="meta">Case {{c.id}} · detected {{x.detected}}{% if x.detected_ago %} ({{x.detected_ago}}){% endif %}</p>
+
+<div class="decision">
+ <div><div class="l">Current status</div><div class="v">{{x.status}}</div></div>
+ <div><div class="l">Decision owner</div><div class="v">{{x.owner}}</div></div>
+ <div><div class="l">Business impact</div><div class="v">{{x.impact}}</div></div>
+ <div class="wide"><div class="l">Next step</div><div class="v">{{x.next_step}}</div></div>
+ {% if x.resolution %}<div class="wide"><div class="l">How it was resolved</div><div class="v">{{x.resolution}}</div></div>{% endif %}
+</div>
+
+{% set sb = brief(c.summary, 2) %}<div class="lead">{{sb[0]}}{% if sb[1] %}<details><summary class="muted">Read the full summary</summary>{{sb[1]}}</details>{% endif %}</div>
+
+<div class="facts">
+ <div class="card"><div class="l">Computers affected</div><div class="v">{% for h in x.hosts %}{{ h }}{% if kinds.get(h) %} <span class="badge">{{ kinds[h] }}</span>{% endif %}{% if not loop.last %}, {% endif %}{% else %}None identified{% endfor %}</div></div>
+ <div class="card"><div class="l">User accounts involved</div><div class="v">{{ x.users|join(', ') if x.users else 'None identified' }}</div></div>
+ <div class="card"><div class="l">Security alerts grouped into this case</div><div class="v">{{x.alert_count}}</div></div>
+ {% if x.time_to_plan %}<div class="card"><div class="l">From first alert to AI response plan</div><div class="v">{{x.time_to_plan}}</div></div>{% endif %}
+</div>
+
+<h2>What the AI did</h2>
+<div class="flow">
+ <span class="done">&check; Detected</span><span class="done">&check; Triaged</span>
+ <span class="{{ 'done' if x.assessment else '' }}">{{ '&check; ' | safe if x.assessment }}Investigated</span>
+ <span class="{{ 'done' if actions else '' }}">{{ '&check; ' | safe if actions }}Response planned</span>
+ <span class="{{ 'done' if actions and not x.pending else '' }}">{{ '&check; ' | safe if actions and not x.pending }}Decided by a person</span>
+ <span class="{{ 'done' if c.status in ('contained', 'closed') else '' }}">{{ '&check; ' | safe if c.status in ('contained', 'closed') }}Contained</span>
+ <span class="{{ 'done' if c.status == 'closed' else '' }}">{{ '&check; ' | safe if c.status == 'closed' }}Verified and closed</span>
+</div>
+<p class="muted" style="margin-top:8px">AI agents sort and investigate alerts around the clock. Nothing that changes a computer happens until a person approves it.</p>
+
+{% if x.steps %}<h2>How the attack unfolded</h2>
+<ol class="steps">{% for s in x.steps %}<li><div class="t">{{s.time}}</div>{{s.event}}</li>{% endfor %}</ol>{% endif %}
+
+{% if x.root_cause or x.stage %}<h2>Why it happened</h2>
+<p>{% if x.stage %}<b>Attack stage reached:</b> {{x.stage}}.{% endif %} {{x.root_cause}}</p>{% endif %}
+
+<h2>Recommended response</h2>
+{% if x.plan %}{% set pb = brief(x.plan, 1) %}<p>{{pb[0]}}</p>
+{% if pb[1] %}<details><summary class="muted">Read the full response plan</summary><p>{{pb[1]}}</p></details>{% endif %}{% endif %}
+{% if actions %}<div class="acts">{% for a in actions %}{% set st = state(a) %}
+{% set rb = brief(a.rationale, 1) %}<div class="act"><div class="what">{{ words(a, x.hosts) }}</div>
+<div class="why">{{rb[0]}}{% if rb[1] %} <details><summary class="muted">Why the AI recommends this</summary>{{rb[1]}}</details>{% endif %}</div>
+<div class="row"><span class="state {{st[0]}}">{{st[1]}}</span><span class="muted">{{ impact.get(a.risk, a.risk) }}</span></div>
+{% if a.status == 'pending' %}{% set next_url = '/cases/' ~ c.id %}{% include "_decide.html" %}
+{% elif a.status == 'rejected' and a.decision_note %}<p class="muted" style="margin:8px 0 0">Reason: {{a.decision_note}}</p>
+{% elif a.status == 'executed' %}{% set next_url = '/cases/' ~ c.id %}{% include "_undo.html" %}{% endif %}
+</div>{% endfor %}</div>
+{% elif x.efb %}<p class="muted">{{ product }} proposes no automatic actions for an iPad: people in Jamf and flight operations make every device decision (see below).</p>
+{% else %}<p class="muted">No actions proposed yet.</p>{% endif %}
+{% if x.efb %}{% include "_efb_walkthrough.html" %}{% endif %}
+
+{% if x.follow_up %}<details style="margin-top:24px"><summary><b>Next steps for the team</b> <span class="muted">({{x.follow_up|length}})</span></summary>
+<ul>{% for f in x.follow_up %}<li>{{f}}</li>{% endfor %}</ul></details>{% endif %}
+
+<p style="margin-top:30px"><a class="viewswitch" style="padding:8px 18px;font-weight:600;text-decoration:none" href="/cases/{{c.id}}?view=analyst">See the technical details for this case &rarr;</a></p>
+</div>
+{% endblock %}

@@ -1,0 +1,9 @@
+<group name="aegis,active_response,">
+  <!-- The endpoint's own confirmation that an approved response action worked. Stays below the AegisIQ alert
+       threshold (level 5): it is a record, not something to triage. The lab reset waits for it (aegis/reset.py). -->
+  <rule id="100103" level="3">
+    <match>aegis-response: </match>
+    <regex> ok \(case \d+, action \d+\)$</regex>
+    <description>AegisIQ: a response action was carried out on this computer</description>
+  </rule>
+</group>

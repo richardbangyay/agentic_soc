@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{{ product }}{% endblock %}</title>
+{% if product == "AegisIQ" %}<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20200%20220%22%3E%3Cpath%20d%3D%22M86%2020%20L30%2044%20L30%20108%20C30%20156%2064%20186%20100%20206%22%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%2212%22%20stroke-linejoin%3D%22miter%22%20stroke-linecap%3D%22butt%22/%3E%3Cpath%20d%3D%22M114%2020%20L170%2044%20L170%20108%20C170%20156%20136%20186%20100%20206%22%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%2212%22%20stroke-linejoin%3D%22miter%22%20stroke-linecap%3D%22butt%22/%3E%3Cpath%20d%3D%22M100%20192%20L100%2066%22%20stroke%3D%22%238fc1ff%22%20stroke-width%3D%229%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M100%20170%20L72%20142%20L72%2096%22%20fill%3D%22none%22%20stroke%3D%22%238fc1ff%22%20stroke-width%3D%228%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3Cpath%20d%3D%22M100%20170%20L128%20142%20L128%2096%22%20fill%3D%22none%22%20stroke%3D%22%238fc1ff%22%20stroke-width%3D%228%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3Ccircle%20cx%3D%2272%22%20cy%3D%2290%22%20r%3D%229%22%20fill%3D%22%238fc1ff%22/%3E%3Ccircle%20cx%3D%22128%22%20cy%3D%2290%22%20r%3D%229%22%20fill%3D%22%238fc1ff%22/%3E%3Ccircle%20cx%3D%22100%22%20cy%3D%2256%22%20r%3D%2214%22%20fill%3D%22%23D4862E%22/%3E%3C/svg%3E">{% endif %}
+<style>
+:root{--bg:#0f1419;--panel:#171e26;--line:#26313d;--text:#e6edf3;--muted:#8b98a5;--accent:#4aa3ff;--crit:#ff5c5c;--high:#ff9f43;--med:#f6d55c;--low:#6fcf97}
+*{box-sizing:border-box}body{margin:0;font:14px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--text)}
+nav{display:flex;gap:18px;align-items:center;padding:10px 20px;border-bottom:1px solid var(--line);background:var(--panel)}
+nav a{color:var(--text);text-decoration:none}nav a:hover{color:var(--accent)}nav .brand{display:inline-flex;align-items:center;gap:8px;margin-right:12px;color:var(--text)}nav .brand:hover{color:var(--text)}
+nav .brand .mark{width:26px;height:28px}nav .brand .word{font-weight:300;letter-spacing:.28em;margin-right:-.1em}nav .brand .iq{font-weight:700;color:#D4862E;letter-spacing:.04em}
+nav .right{margin-left:auto;display:inline-flex;align-items:center;gap:12px;color:var(--muted)}
+nav .who{color:var(--text)}nav .signout{background:#D4862E;color:#1a1004;border:0;border-radius:6px;padding:7px 16px;font-weight:700;font-size:14px;cursor:pointer;box-shadow:0 0 0 1px rgba(212,134,46,.35)}nav .signout:hover{background:#e89a40}.badge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;background:var(--line)}
+.badge.pending{background:var(--high);color:#111}main{padding:20px;max-width:1300px;margin:auto}
+h1{font-size:20px;margin:0 0 14px}h2{font-size:16px;margin:22px 0 8px}
+table{width:100%;border-collapse:collapse;background:var(--panel)}th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:500}a{color:var(--accent)}
+.sev-critical{color:var(--crit);font-weight:600}.sev-high{color:var(--high);font-weight:600}.sev-medium{color:var(--med)}.sev-low{color:var(--low)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px}a.card.link{display:block;color:inherit;text-decoration:none;position:relative;transition:border-color .15s,background .15s}
+a.card.link:after{content:"\2192";position:absolute;top:10px;right:12px;color:var(--muted)}
+a.card.link:hover{border-color:var(--accent);background:#1c2632}a.card.link:hover:after{color:var(--accent)}
+a.card.link:hover .l{color:var(--accent)}.card .n{font-size:24px;font-weight:600}.card .l{color:var(--muted);font-size:12px}
+pre{white-space:pre-wrap;word-break:break-word;background:#0b0f13;border:1px solid var(--line);padding:10px;border-radius:6px;font-size:12px;max-height:420px;overflow:auto}
+form.inline{display:inline}input,textarea,select{background:#0b0f13;color:var(--text);border:1px solid var(--line);border-radius:5px;padding:6px}
+textarea{width:100%}button{background:var(--accent);color:#04121f;border:0;border-radius:5px;padding:6px 12px;font-weight:600;cursor:pointer}
+button.danger{background:var(--crit)}button.secondary{background:var(--line);color:var(--text)}.muted{color:var(--muted)}
+.casetop{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.viewswitch{display:inline-flex;border:2px solid var(--accent);border-radius:22px;overflow:hidden;margin:4px 0 10px}
+.viewswitch a{padding:8px 18px;font-weight:600;text-decoration:none;color:var(--accent);font-size:14px}
+.viewswitch a.on{background:var(--accent);color:#04121f}.viewswitch a:not(.on):hover{background:rgba(74,163,255,.15)}
+.risk-high{color:var(--crit)}.risk-medium{color:var(--high)}.risk-low{color:var(--low)}
+.decide{display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap;margin-top:8px}.consequence{font-size:12px;margin:6px 0 0}
+.decide button,details.decline summary{font-size:14px;line-height:1.4}
+details.decline summary{list-style:none;display:inline-block;background:var(--line);color:var(--text);border-radius:5px;padding:6px 12px;font-weight:600;cursor:pointer}
+details.decline summary::-webkit-details-marker{display:none}details.decline[open] summary{outline:1px solid var(--muted)}
+details.decline form{margin-top:8px;min-width:240px}details.decline textarea{margin-bottom:6px}
+.badge.viewonly{background:var(--med);color:#1a1600;font-weight:600}
+@media print{nav,#idle-warn,form,.noprint,.viewswitch,details.decline{display:none!important}body{background:#fff;color:#000}
+main{max-width:none;padding:0}.card,table,pre{background:#fff;color:#000;border-color:#999}a{color:#000}.muted{color:#444}}
+#idle-warn{position:fixed;inset:0;background:rgba(5,8,12,.72);display:none;align-items:center;justify-content:center;z-index:1000}
+#idle-warn .box{background:var(--panel);border:1px solid var(--high);border-radius:12px;padding:24px 28px;max-width:420px;text-align:center}
+#idle-warn .secs{font-size:34px;font-weight:700;color:var(--high);margin:6px 0}#idle-warn button{margin:12px 6px 0;padding:9px 18px;font-size:14px}
+</style></head><body>
+<nav>{% include "_logo.html" %}
+<a href="/">Overview</a><a href="/cases">Cases</a><a href="/approvals">Approvals {% if pending %}<span class="badge pending">{{pending}}</span>{% endif %}</a>
+<a href="/devices">Devices</a><a href="/alerts">Alerts</a><a href="/alerts?spotcheck=1">Spot checks</a><a href="/hunts">Hunts</a><a href="/detections">Detections</a><a href="/reports">Reports</a><a href="/audit">Audit</a>{% if lab %}<a href="/lab">Lab controls</a>{% endif %}
+<span class="right"><span class="who" title="Signed in as {{user}}">&#128100; {{user}}</span>{% if readonly %}<span class="badge viewonly" title="This login can look at everything but can't change anything">View only</span>{% endif %}<form class="inline" method="post" action="/signout"><button class="signout" type="submit">Sign out</button></form></span></nav>
+<main>{% if banner %}<div class="card" style="border-color:var(--accent);margin-bottom:12px">{{ banner }}</div>{% endif %}{% if showcase %}<div class="card" style="border-color:var(--med)"><b>Welcome to the {{ product }} demo.</b> These cases come from a lab attack scenario that the AI agents already triaged, investigated and planned a response for. Look around, add notes, and approve or reject the proposed actions: approvals are simulated and never touch a real computer. Your changes are private to your login{% if next_reset %} and reset at {{ next_reset.strftime('%Y-%m-%d %H:%M') }} UTC{% endif %}.
+{% if not readonly %}<form class="inline" method="post" action="/showcase/reset" style="margin-left:8px"><button class="secondary" type="submit">Reset my demo data</button></form>{% endif %}</div>
+{% elif demo %}<p class="card" style="border-color:var(--med)">Demo mode: no Wazuh is connected. Alerts come from the sample scenario, and approved actions are simulated, not run.</p>{% endif %}{% block body %}{% endblock %}</main>
+{% if idle_seconds %}<div id="idle-warn" role="alertdialog" aria-modal="true" aria-labelledby="idle-title"><div class="box">
+<h2 id="idle-title" style="margin-top:0">Are you still there?</h2>
+<p>For security, you'll be signed out after {{ (idle_seconds // 60) }} minutes without activity.</p>
+<div class="secs"><span id="idle-secs">60</span>s</div>
+<button type="button" id="idle-stay">Stay signed in</button>
+<form class="inline" method="post" action="/signout"><button class="secondary" type="submit">Sign out now</button></form>
+</div></div>
+<script nonce="{{ request.state.csp_nonce }}">
+// The server enforces the idle limit; this only warns first and moves the page to the sign-in form.
+(function () {
+  var IDLE = {{ idle_seconds }} * 1000, WARN = {{ idle_warning_seconds }} * 1000, KEY = "aegisiq_idle_deadline";
+  var box = document.getElementById("idle-warn"), secs = document.getElementById("idle-secs");
+  var deadline = Date.now() + IDLE, pinging = false, warned = false;
+  function shared() { var v = +localStorage.getItem(KEY) || 0; return Math.max(v, deadline); }
+  function setDeadline(t) { deadline = t; try { localStorage.setItem(KEY, String(t)); } catch (e) {} }
+  setDeadline(deadline);
+  function signedOut() {
+    var here = location.pathname + location.search;
+    location.href = "/login?timed_out=1" + (here === "/" ? "" : "&next=" + encodeURIComponent(here));
+  }
+  function keepalive() {
+    if (pinging) return; pinging = true;
+    fetch("/session/keepalive", {method: "POST", credentials: "same-origin"}).then(function (r) {
+      return r.json().then(function (j) { if (!j.signed_in) signedOut(); else setDeadline(Date.now() + j.seconds_left * 1000); });
+    }).catch(function () {}).then(function () { pinging = false; });
+  }
+  // Using the page counts as activity. Tell the server at most every 30 seconds, never while the warning shows.
+  ["mousedown", "keydown", "scroll", "touchstart", "mousemove", "wheel"].forEach(function (ev) {
+    window.addEventListener(ev, function () {
+      if (!warned && shared() - Date.now() < IDLE - 30000) keepalive();
+    }, {passive: true});
+  });
+  document.getElementById("idle-stay").addEventListener("click", function () { warned = false; box.style.display = "none"; keepalive(); });
+  setInterval(function () {
+    var left = shared() - Date.now();
+    if (left <= 0) {
+      // Another tab may have kept the session going: ask the server before leaving the page.
+      fetch("/session/status", {credentials: "same-origin"}).then(function (r) { return r.json(); }).then(function (j) {
+        if (!j.signed_in || j.seconds_left <= 0) signedOut(); else { setDeadline(Date.now() + j.seconds_left * 1000); }
+      }).catch(signedOut);
+      return;
+    }
+    if (left <= WARN) { warned = true; box.style.display = "flex"; secs.textContent = Math.ceil(left / 1000); }
+    else if (warned) { warned = false; box.style.display = "none"; }
+  }, 1000);
+})();
+</script>{% endif %}</body></html>

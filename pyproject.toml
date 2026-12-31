@@ -1,0 +1,39 @@
+[project]
+name = "aegis-soc"
+version = "0.1.0"
+description = "AegisIQ, the Ascend Aegis agentic SOC: Wazuh monitoring with Claude agents for triage, investigation, hunting, detection engineering, reporting, and human-approved response."
+requires-python = ">=3.11"
+dependencies = [
+  "anthropic>=2.17",
+  "httpx>=0.27",
+  "fastapi>=0.115",
+  "uvicorn>=0.30",
+  "jinja2>=3.1",
+  "python-multipart>=0.0.9",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[project.scripts]
+aegis = "aegis.cli:main"
+
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["aegis*"]
+
+[tool.setuptools.package-data]
+aegis = ["templates/*.html", "showcase_seed.sql"]
+
+[tool.ruff]
+line-length = 120
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = ["B008"]  # FastAPI's Depends() in defaults is the documented pattern

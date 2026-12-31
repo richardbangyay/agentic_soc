@@ -1,0 +1,3 @@
+{# Undo for one executed action `a`: proposes the reverse action, which a person then approves like any other. #}
+{% if undo.get(a.id) == 'waiting' %}<p class="muted" style="margin:8px 0 0">The undo is waiting for approval.</p>
+{% elif undo.get(a.id) and not readonly %}<form method="post" action="/actions/{{a.id}}/undo" style="margin-top:10px"><input type="hidden" name="next_url" value="{{ next_url or '/approvals' }}"><button class="secondary" type="submit" title="Adds the reverse action to the approvals; it runs after a person approves it">Undo</button></form>{% endif %}

@@ -1,0 +1,27 @@
+{% extends "base.html" %}{% block body %}
+<div class="casetop"><a href="/cases">&larr; All cases</a>{% set current = 'analyst' %}{% include "_viewswitch.html" %}</div>
+<h1>Case {{c.id}}: {{c.title}}</h1>
+<p><span class="sev-{{c.severity}}">{{c.severity}}</span> · {{c.status}} · opened {{c.created_at}}{% if c.assignee %} · assigned to {{c.assignee}}{% endif %}
+{% if c.mitre %} · MITRE {% for t in c.mitre %}<a href="https://attack.mitre.org/techniques/{{t|replace('.','/')}}/" target="_blank" rel="noopener">{{t}}</a> {% endfor %}{% endif %}</p>
+{% if kinds %}<p>Reported by {% for name, kind in kinds.items() %}<b>{{ name }}</b> <span class="badge">{{ kind }}</span> {% endfor %}</p>{% endif %}
+<h2>Summary</h2><pre>{{c.summary}}</pre>
+{% if c.entities %}<h2>Entities</h2><pre>{{c.entities|pretty}}</pre>{% endif %}
+<h2>Response actions</h2>{% set next_url = '/cases/' ~ c.id %}
+{% if actions %}{% include "_actions.html" %}{% else %}<p class="muted">None proposed.</p>{% endif %}
+{% if efb %}{% include "_efb_walkthrough.html" %}{% endif %}
+{% if not readonly %}<form method="post" action="/cases/{{c.id}}/respond" class="inline"><button class="secondary">Ask response agent for a plan</button></form>
+<h2>Ask the investigation agent</h2>
+<form method="post" action="/cases/{{c.id}}/investigate"><textarea name="question" rows="2" placeholder="e.g. Did 203.0.113.45 reach any other host? (leave empty for a full investigation)"></textarea><br><button>Run investigation</button></form>{% endif %}
+<h2>Timeline</h2>
+<table><tr><th>Time</th><th>Who</th><th>Kind</th><th>Detail</th></tr>
+{% for t in timeline %}<tr><td class="muted">{{t.ts}}</td><td>{{t.actor}}</td><td>{{t.kind}}</td><td><pre>{{t.content|pretty}}</pre></td></tr>{% endfor %}</table>
+<h2>Alerts</h2>
+<table><tr><th>Alert</th><th>Rule</th><th>Level</th><th>Host</th><th>Description</th><th>Verdict</th></tr>
+{% for a in alerts %}<tr><td>{{a.alert_id}}</td><td>{{a.rule_id}}</td><td>{{a.rule_level}}</td><td>{{a.agent_name}}</td><td>{{a.description}}</td><td>{{a.verdict}}</td></tr>{% endfor %}</table>
+{% if c.resolution %}<h2>Resolution</h2><p>{{c.resolution}}</p>{% endif %}
+{% if not readonly %}<h2>Analyst</h2>
+<form method="post" action="/cases/{{c.id}}/note"><textarea name="text" rows="2" placeholder="Add a note"></textarea><br><button class="secondary">Add note</button></form><br>
+<form method="post" action="/cases/{{c.id}}/escalate">Escalate to <input name="to" placeholder="e.g. customer IT lead" required> <input name="message" placeholder="message" size="40"> <button class="secondary">Escalate</button></form><br>
+<form method="post" action="/cases/{{c.id}}/status">Status <select name="status">{% for s in ['open','investigating','contained','closed'] %}<option {% if s==c.status %}selected{% endif %}>{{s}}</option>{% endfor %}</select>
+ Assignee <input name="assignee" value="{{c.assignee or ''}}" size="10"> Resolution <input name="resolution" size="40" value="{{c.resolution or ''}}" placeholder="Needed to close: what was done, how it was verified"> <button>Save</button></form>{% endif %}
+{% endblock %}

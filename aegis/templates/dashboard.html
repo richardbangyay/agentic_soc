@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% block body %}
+<h1>Last 7 days</h1>
+<div class="grid">
+<a class="card link" href="/alerts" title="Open Alerts"><div class="n">{{m.triage.alerts}}</div><div class="l">alerts triaged</div></a>
+<a class="card link" href="/alerts" title="Open Alerts"><div class="n">{{ '%.0f%%'|format(m.triage.auto_close_rate*100) if m.triage.auto_close_rate is not none else '–' }}</div><div class="l">auto-closed by triage agent</div></a>
+<a class="card link" href="/alerts?spotcheck=1" title="Open Spot checks"><div class="n">{{ '%.0f%%'|format(m.triage.spot_check_agreement*100) if m.triage.spot_check_agreement is not none else '–' }}</div><div class="l">spot-check agreement ({{m.triage.spot_checks_reviewed}} reviewed)</div></a>
+<a class="card link" href="/cases" title="Open Cases"><div class="n">{{m.cases.opened}}</div><div class="l">cases opened ({{m.cases.open_now}} open now)</div></a>
+<div class="card"><div class="n">{{m.cases.time_to_detect.median_min if m.cases.time_to_detect.median_min is not none else '–'}}</div><div class="l">median minutes, alert to case</div></div>
+<div class="card"><div class="n">{{m.cases.time_to_contain.median_min if m.cases.time_to_contain.median_min is not none else '–'}}</div><div class="l">median minutes, case to containment</div></div>
+<a class="card link" href="/approvals" title="Open Approvals"><div class="n">{{m.response.pending_now}}</div><div class="l">actions waiting for approval</div></a>
+<a class="card link" href="/detections" title="Open Detections"><div class="n">{{m.detection_engineering.custom_rules if m.detection_engineering else 0}}</div><div class="l">custom detection rules</div></a>
+</div>
+<h2>Waiting for your approval</h2>
+{% if actions %}{% include "_actions.html" %}{% else %}<p class="muted">Nothing pending.</p>{% endif %}
+<h2>Recent cases</h2>{% include "_cases.html" %}
+{% endblock %}

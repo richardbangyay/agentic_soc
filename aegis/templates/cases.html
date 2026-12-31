@@ -1,0 +1,3 @@
+{% extends "base.html" %}{% block body %}<h1>Cases {% if status %}({{status}}){% endif %}</h1>
+<p><a href="/cases">all</a> · <a href="/cases?status=open">open (incl. investigating)</a> · <a href="/cases?status=investigating">investigating</a> · <a href="/cases?status=contained">contained</a> · <a href="/cases?status=closed">closed</a></p>
+{% include "_cases.html" %}{% endblock %}

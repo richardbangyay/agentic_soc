@@ -1,0 +1,61 @@
+<group name="aegis,jamf,ipad,efb,">
+  <!-- Jamf Pro iPad events, sent to the Wazuh server API (POST /events) by AegisIQ (aegis/jamf.py).
+       One event per finding; jamf.finding says what is wrong. jamf.simulated is true for the lab's
+       simulated EFB iPad. Base event: kept below the AegisIQ alert threshold (level 5). -->
+  <rule id="100200" level="3">
+    <decoded_as>json</decoded_as>
+    <field name="integration">^jamf$</field>
+    <description>AegisIQ: Jamf iPad event $(jamf.event) for $(jamf.device.name)</description>
+  </rule>
+
+  <rule id="100201" level="10">
+    <if_sid>100200</if_sid>
+    <field name="jamf.finding">^unenrolled$</field>
+    <description>AegisIQ: EFB iPad $(jamf.device.name) removed from Jamf management</description>
+    <mitre>
+      <id>T1629.003</id>
+    </mitre>
+    <group>nist_800_53_CM.8,nist_800_53_CM.7,pci_dss_2.2,</group>
+  </rule>
+
+  <rule id="100202" level="12">
+    <if_sid>100200</if_sid>
+    <field name="jamf.finding">^jailbroken$</field>
+    <description>AegisIQ: EFB iPad $(jamf.device.name) reported jailbroken by Jamf</description>
+    <mitre>
+      <id>T1404</id>
+    </mitre>
+    <group>nist_800_53_SI.7,nist_800_53_CM.14,pci_dss_11.5,</group>
+  </rule>
+
+  <rule id="100203" level="8">
+    <if_sid>100200</if_sid>
+    <field name="jamf.finding">^no_passcode$</field>
+    <description>AegisIQ: EFB iPad $(jamf.device.name) has no passcode</description>
+    <mitre>
+      <id>T1461</id>
+    </mitre>
+    <group>nist_800_53_AC.11,nist_800_53_IA.2,pci_dss_8.2.1,</group>
+  </rule>
+
+  <rule id="100204" level="6">
+    <if_sid>100200</if_sid>
+    <field name="jamf.finding">^os_outdated$</field>
+    <description>AegisIQ: EFB iPad $(jamf.device.name) runs iPadOS $(jamf.device.os_version), below the EFB baseline</description>
+    <group>nist_800_53_SI.2,pci_dss_6.3.3,</group>
+  </rule>
+
+  <rule id="100205" level="8">
+    <if_sid>100200</if_sid>
+    <field name="jamf.finding">^efb_app_missing$</field>
+    <description>AegisIQ: EFB app missing from iPad $(jamf.device.name)</description>
+    <group>nist_800_53_CM.7,nist_800_53_CM.8,</group>
+  </rule>
+
+  <rule id="100206" level="9">
+    <if_sid>100200</if_sid>
+    <field name="jamf.finding">^lost_mode$</field>
+    <description>AegisIQ: EFB iPad $(jamf.device.name) put in Lost Mode</description>
+    <group>nist_800_53_MP.6,nist_800_53_CM.8,</group>
+  </rule>
+</group>

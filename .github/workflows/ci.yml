@@ -1,0 +1,58 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -e '.[dev]'
+      - run: ruff check .
+      - run: pytest -q
+      - name: Validate detection rules (static)
+        run: aegis detections validate
+
+  detections-live:
+    # Loads every rule into a throwaway Wazuh manager and runs its test cases through wazuh-logtest.
+    runs-on: ubuntu-latest
+    needs: test
+    services:
+      wazuh:
+        image: wazuh/wazuh-manager:4.14.11
+        env:
+          API_USERNAME: wazuh-wui
+          API_PASSWORD: MyS3cr37P450r.*-
+          INDEXER_URL: https://localhost:9200
+          INDEXER_USERNAME: admin
+          INDEXER_PASSWORD: SecretPassword
+        ports: ["55000:55000"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -e .
+      - name: Wait for the Wazuh API
+        run: |
+          for i in $(seq 1 60); do
+            code=$(curl -sk -o /dev/null -w '%{http_code}' -u 'wazuh-wui:MyS3cr37P450r.*-' -X POST https://localhost:55000/security/user/authenticate || true)
+            [ "$code" = "200" ] && exit 0; sleep 5
+          done; exit 1
+      - name: Let the rule tester accept Windows events (this throwaway server only; it breaks real Windows alerts)
+        run: |
+          docker exec ${{ job.services.wazuh.id }} sed -i '/<rule id="60000"/,/<\/rule>/{/<category>/d;s/windows_eventchannel/json/}' \
+            /var/ossec/ruleset/rules/0575-win-base_rules.xml
+      - name: Deploy rules and run tests
+        env:
+          WAZUH_API_URL: https://localhost:55000
+          WAZUH_API_USER: wazuh-wui
+          WAZUH_API_PASSWORD: MyS3cr37P450r.*-
+          WAZUH_VERIFY_TLS: "false"
+          AEGIS_DB: /tmp/ci.db
+        run: aegis detections deploy-test --require-windows

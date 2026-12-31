@@ -1,0 +1,11 @@
+#cloud-config
+# First boot of the Aegis lab server: Docker, and the kernel setting the Wazuh indexer needs.
+package_update: true
+packages: [git, curl, python3]
+write_files:
+  - path: /etc/sysctl.d/99-wazuh.conf
+    content: "vm.max_map_count=262144\n"
+runcmd:
+  - sysctl -w vm.max_map_count=262144
+  - curl -fsSL https://get.docker.com | sh
+  - systemctl enable --now docker

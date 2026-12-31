@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block body %}<h1>{% if spotcheck %}Spot checks{% else %}Alerts{% endif %}</h1>
+{% if spotcheck %}<p class="muted">A sample of alerts the triage agent closed on its own. Agree, or reopen as a case if the agent was wrong. Your answers feed the agreement metric and the agent's future triage.</p>{% endif %}
+<table><tr><th>Received</th><th>Host</th><th>Rule</th><th>Lvl</th><th>Description</th><th>Agent verdict</th><th>Disposition</th>{% if spotcheck %}<th>Your verdict</th>{% endif %}</tr>
+{% for a in alerts %}<tr><td class="muted">{{a.received_at}}</td><td>{{a.agent_name}}</td><td>{{a.rule_id}}</td><td>{{a.rule_level}}</td><td>{{a.description}}</td>
+<td>{{a.verdict or '–'}}{% if a.confidence is not none %} ({{'%.2f'|format(a.confidence)}}){% endif %}{% if a.reasoning %}<br><span class="muted">{{a.reasoning}}</span>{% endif %}</td>
+<td>{% if a.case_id %}<a href="/cases/{{a.case_id}}">case {{a.case_id}}</a>{% else %}{{a.disposition or 'pending'}}{% endif %}</td>
+{% if spotcheck %}<td>{% if not readonly %}<form method="post" action="/alerts/{{a.alert_id}}/spotcheck"><select name="verdict"><option>false_positive</option><option>benign</option><option>needs_investigation</option><option>true_positive</option></select> <button>Save</button></form>{% else %}<span class="muted">View only</span>{% endif %}</td>{% endif %}</tr>
+{% else %}<tr><td colspan="8" class="muted">Nothing here.</td></tr>{% endfor %}</table>{% endblock %}

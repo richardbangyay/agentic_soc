@@ -1,0 +1,105 @@
+name: lab
+# Installs a whole lab on a throwaway GitHub machine the way deploy-lab.sh does on Azure, then updates it, and checks
+# that Wazuh wants the enrollment password and web-01 still joins. Takes about 15 minutes, so it runs only when the lab
+# scripts change. The agents never call Claude here: the key is fake and no alert reaches the level that wakes them.
+on:
+  pull_request:
+    paths: ["deploy/**", "Dockerfile", ".github/workflows/lab.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+
+jobs:
+  install-and-update:
+    runs-on: ubuntu-24.04   # the same system as the lab server (deploy-lab.sh)
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Make room for the Wazuh images (this machine's unused Android, .NET and Haskell tools)
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup
+          df -h /
+          docker version --format 'Docker {{.Server.Version}}'; docker compose version
+          echo "Programs already using the lab's ports (normally none):"
+          sudo ss -Htlnp 'sport = :80 or sport = :443 or sport = :1514 or sport = :1515 or sport = :8080'
+      - name: Copy the code and settings to /opt/aegis
+        run: |
+          sudo mkdir -p /opt/aegis
+          git archive HEAD | sudo tar -x -C /opt/aegis
+          echo "ci-first" | sudo tee /opt/aegis/.deployed-version
+          {
+            grep -vE '^(ANTHROPIC_API_KEY|AEGIS_DB|AEGIS_ANALYSTS|AEGIS_MIN_ALERT_LEVEL)=' .env.example
+            printf 'ANTHROPIC_API_KEY=not-a-key\nAEGIS_DB=/data/aegis.db\nAEGIS_ANALYSTS=admin:ci\nAEGIS_MIN_ALERT_LEVEL=99\n'
+          } | sudo install -m 600 /dev/stdin /opt/aegis/.env
+      - name: Set up the lab
+        run: sudo bash /opt/aegis/deploy/azure/lab-server.sh setup localhost
+      - name: Write the checks
+        run: |
+          cat > /tmp/check.sh <<'SH'
+          set -euo pipefail
+          lab() { bash /opt/aegis/deploy/azure/lab-server.sh "$@"; }
+          lab enrollment-check
+          for _ in $(seq 1 40); do lab laptop-status > /tmp/agents; grep -q 'Name: web-01,.*Active' /tmp/agents && break; sleep 5; done
+          cat /tmp/agents
+          grep -q 'Name: web-01,.*Active' /tmp/agents
+          # Only the two agent ports may listen beyond this machine; the API, indexer and dashboard may not.
+          for port in 55000 9200 5601; do
+            ss -Hltn "sport = :$port" | tee /tmp/listen
+            test -s /tmp/listen
+            if grep -v '127.0.0.1:' /tmp/listen; then echo "port $port is open to the network"; exit 1; fi
+          done
+          # The laptop's monitoring settings load, and an update keeps them.
+          if [ "$1" = ci-first ]; then lab laptop-settings; fi
+          docker exec single-node-wazuh.manager-1 cat /var/ossec/etc/shared/windows-poc/agent.conf |
+            cmp - /opt/aegis/deploy/wazuh/windows-agent.conf
+          lab status | tee /tmp/status
+          test "$(grep -cE "aegis-(console|worker): $1\$" /tmp/status)" = 2
+          SH
+      - name: Check the new lab
+        run: sudo bash /tmp/check.sh ci-first
+      - name: Update the lab
+        run: |
+          echo "ci-second" | sudo tee /opt/aegis/.deployed-version
+          sudo bash /opt/aegis/deploy/azure/lab-server.sh update
+      - name: Check the updated lab
+        run: sudo bash /tmp/check.sh ci-second
+      - name: Rename the product
+        run: |
+          sudo bash /opt/aegis/deploy/azure/lab-server.sh product ExampleIQ
+          for _ in $(seq 1 30); do curl -fsS http://127.0.0.1:8080/login > /tmp/login && break; sleep 2; done
+          grep -q 'Sign in · ExampleIQ' /tmp/login
+          ! grep AegisIQ /tmp/login
+      - name: Isolate, release and reset for real
+        run: |
+          cat > /tmp/reset.sh <<'SH'
+          set -euo pipefail
+          lab() { bash /opt/aegis/deploy/azure/lab-server.sh "$@"; }
+          for _ in $(seq 1 40); do lab laptop-status > /tmp/agents; grep -q 'Name: web-01,.*Active' /tmp/agents && break; sleep 5; done
+          isolated() { docker exec aegis-lab-web01 iptables -nL AEGIS-ISOLATE >/dev/null 2>&1; }
+          # A person approves isolating web-01. Counting it as a real computer, the reset has to release it first.
+          docker exec deploy-aegis-worker-1 python -c "
+          from aegis.config import Settings; from aegis.store import Store; from aegis.wazuh import make_wazuh
+          from aegis.response import ResponseExecutor
+          s = Settings.from_env(); store = Store(s.db_path); wazuh = make_wazuh(s)
+          agent = wazuh.agent_info('web-01')['id']
+          case = store.create_case('CI isolation', 'high', 'admin')
+          action = store.propose_action(case, 'isolate_host', agent, {}, 'CI', '', 'high', 'agent:response')
+          print(ResponseExecutor(store, wazuh, set(s.analysts)).decide(action, 'admin', True))"
+          for _ in $(seq 1 20); do isolated && break; sleep 1; done
+          isolated
+          docker exec -e AEGIS_LAB_COMPUTERS=none deploy-aegis-worker-1 aegis lab-release --by admin | tee /tmp/release
+          grep -q 'confirmed by the computer' /tmp/release
+          ! isolated
+          lab reset
+          docker exec deploy-aegis-worker-1 aegis cases
+          SH
+          sudo bash /tmp/reset.sh
+      - name: Container logs
+        if: failure()
+        run: |
+          df -h /
+          sudo ss -tanp 'sport = :80 or sport = :443'
+          sudo docker ps -a
+          sudo journalctl -t aegis-watchdog --no-pager | tail -20
+          sudo docker logs --tail 40 aegis-lab-web01 || true
+          sudo docker logs --tail 40 single-node-wazuh.manager-1 || true

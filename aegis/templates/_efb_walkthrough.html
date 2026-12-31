@@ -1,0 +1,34 @@
+{# Shown on cases about Jamf-managed EFB iPads. The response for an iPad is done by people (Jamf admin, flight
+   operations), never by {{ product }}, so this spells out who decides, what to check and what closes the case. #}
+<div class="efb card" style="border-color:var(--med);margin-top:16px">
+<h2 style="margin-top:0">What a flight operations team would do with this finding</h2>
+<p class="muted"><b>Hypothetical walkthrough.</b> This lab iPad is simulated: no real device, crew or aircraft is involved.
+{{ product }} never changes an iPad. Each step below is a person's decision, made in Jamf or in flight operations.</p>
+<h3>Who reviews it</h3>
+<ul>
+<li><b>SOC analyst</b> confirms the findings against the device's Jamf inventory record and contacts the device owner.</li>
+<li><b>EFB administrator</b> (Jamf admin) owns every device action: Lost Mode, re-enrolment, updates, wipe.</li>
+<li><b>Flight operations</b> (chief pilot or duty manager) decides whether the iPad may be used on a flight and issues a spare.</li>
+<li><b>Security lead</b> decides on wipe and rebuild if a jailbreak or tampering is confirmed.</li>
+</ul>
+<h3>Decisions to make</h3>
+<ol>
+<li>Take the iPad out of EFB use and give the crew a compliant spare. <span class="muted">Flight operations</span></li>
+<li>If nobody can account for the iPad, put it in Lost Mode. <span class="muted">EFB administrator</span></li>
+<li>Re-enrol it in Jamf, restore the passcode and restrictions, update iPadOS to the fleet baseline and reinstall the EFB app. <span class="muted">EFB administrator</span></li>
+<li>If the jailbreak is confirmed, wipe and rebuild it before it returns to service. <span class="muted">Security lead</span></li>
+</ol>
+<h3>Device checks before it returns to service</h3>
+<ul>
+<li>Someone named has the iPad in hand.</li><li>Jamf shows it managed and supervised again.</li>
+<li>A passcode is set, and Jamf reports no jailbreak.</li><li>iPadOS is at or above the fleet baseline.</li>
+<li>The EFB app is installed and its charts and data are current.</li>
+</ul>
+<h3>Evidence that lets the team close the case</h3>
+<ul>
+<li>A Jamf inventory record taken after the fix that passes every check above.</li>
+<li>Who held the iPad, and when, while it was out of policy.</li>
+<li>Flight operations' sign-off that it is back in service, or a record that it was retired.</li>
+<li>No new {{ product }} alerts for that serial number, then the case closed with that resolution.</li>
+</ul>
+</div>

@@ -1,0 +1,13 @@
+<group name="aegis,execution,">
+  <!-- sudo used to download and pipe a script straight into a shell. -->
+  <rule id="100101" level="12">
+    <if_sid>5402, 5403</if_sid>
+    <regex type="pcre2">COMMAND=.*\b(curl|wget)\b.*\|\s*(sudo\s+)?(ba|z|da)?sh\b</regex>
+    <description>Aegis: sudo used to download a script and run it in a shell</description>
+    <mitre>
+      <id>T1105</id>
+      <id>T1059.004</id>
+    </mitre>
+    <group>pci_dss_10.2.2,nist_800_53_AU.14,</group>
+  </rule>
+</group>

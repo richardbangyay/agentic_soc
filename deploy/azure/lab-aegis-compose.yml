@@ -1,0 +1,8 @@
+# Lab-only additions to deploy/aegis-compose.yml: the folder the console's Lab controls buttons write
+# requests to. deploy/azure/lab-runner.sh on the server picks them up.
+services:
+  aegis-console:
+    environment:
+      AEGIS_LAB_CONTROL_DIR: /lab-requests
+    volumes:
+      - /opt/aegis/lab-requests:/lab-requests

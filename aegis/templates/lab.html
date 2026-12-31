@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% block body %}<h1>Lab controls</h1>
+<p>This lab is a real Wazuh server watching a test computer called <b>web-01</b>. <b>Run attack</b> launches a safe,
+scripted attack on web-01: password guessing that succeeds, a hidden root account, a scheduled task for persistence and a
+test "virus" file. Alerts reach {{ product }} within about a minute. Then watch the <a href="/cases">Cases</a> page as the AI triages,
+investigates and proposes a response for approval.</p>
+<p><b>Run iPad scenario</b> shows how {{ product }} watches electronic flight bag (EFB) iPads managed by Jamf. It sends
+Jamf-style events for one <b>simulated</b> iPad, <b>SIM-EFB-iPad-C-FDMO</b>, into this lab's real Wazuh server: its iPadOS falls
+below the fleet baseline, the EFB app is removed, the passcode is turned off, a jailbreak is detected, and finally the
+iPad is pulled out of Jamf management. There is no real iPad behind it; every event is marked "simulated". A real
+Jamf Pro server can send the same events to this lab (see the developer wiki).</p>
+{% if message %}<p class="card" style="border-color:var(--high)">{{ message }}</p>{% endif %}
+{% if status.pending %}<p class="card">Running now: {{ status.pending|join(", ") }}. This page shows the result when it finishes; refresh in a minute.</p>{% endif %}
+<p>{% if can_run %}
+<form class="inline" method="post" action="/lab/attack"><button>Run attack</button></form>
+<form class="inline" method="post" action="/lab/ipad" style="margin-left:8px"><button>Run iPad scenario</button></form>
+{% if is_admin %}<form class="inline" method="post" action="/lab/reset" style="margin-left:8px"><button class="secondary">Reset lab</button></form>
+<span class="muted">Reset undoes the attack and any approved actions that are still in force, then clears all cases. If a real computer is isolated and offline, the reset stops and says so.</span>{% endif %}
+{% else %}<span class="muted">Your login is view-only, so the lab buttons are hidden. Ask Ascend Aegis to run a scenario for you.</span>{% endif %}
+</p>
+<p class="muted">{% if status.last_attack_minutes is not none %}Last attack: {{ status.last_attack_minutes }} minutes ago. {% endif %}{% if status.last_ipad_minutes is not none %}Last iPad scenario: {{ status.last_ipad_minutes }} minutes ago. {% endif %}Each run uses about US$2-3 of AI time; the agents pause for the day at the daily spending cap.</p>
+{% if version %}<p class="muted">Version: {{ version }}</p>{% endif %}
+{% if status.log %}<h2>Last lab action</h2><pre>{{ status.log }}</pre>{% endif %}
+{% endblock %}

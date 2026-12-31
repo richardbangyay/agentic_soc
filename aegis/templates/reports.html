@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% block body %}<h1>Reports</h1>
+{% if not readonly %}<form method="post" action="/reports">Period (days) <input name="days" value="7" size="3"> <button>Draft report</button></form>{% endif %}
+<table><tr><th>#</th><th>Period</th><th>Status</th><th>Approved by</th></tr>
+{% for r in reports %}<tr><td><a href="/reports/{{r.id}}">{{r.id}}</a></td><td>{{r.period_start}} to {{r.period_end}}</td><td>{{r.status}}</td><td>{{r.approved_by or ''}}</td></tr>{% endfor %}</table>{% endblock %}

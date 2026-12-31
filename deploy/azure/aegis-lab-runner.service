@@ -1,0 +1,9 @@
+[Unit]
+Description=Run a requested Aegis lab action (attack or reset)
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/opt/aegis/deploy/azure/lab-runner.sh
+TimeoutStartSec=900

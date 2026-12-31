@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block body %}<h1>Threat hunts</h1>
+{% if not readonly %}<form method="post" action="/hunts"><textarea name="hypothesis" rows="2" placeholder="Hypothesis, e.g. an attacker used valid VPN accounts from new countries this week" required></textarea><br><button>Run hunt</button></form>{% endif %}
+<h2>Library (runs daily)</h2><table><tr><th>Id</th><th>MITRE</th><th>Hypothesis</th><th></th></tr>
+{% for h in library %}<tr><td>{{h.id}}</td><td>{{h.mitre}}</td><td>{{h.hypothesis}}</td><td>{% if not readonly %}<form method="post" action="/hunts"><input type="hidden" name="hypothesis" value="{{h.id}}: {{h.hypothesis}} (MITRE {{h.mitre}})"><button class="secondary">Run now</button></form>{% endif %}</td></tr>{% endfor %}</table>
+<h2>Results</h2><table><tr><th>#</th><th>When</th><th>Hypothesis</th><th>Findings</th><th>Case</th></tr>
+{% for h in hunts %}<tr><td>{{h.id}}</td><td class="muted">{{h.created_at}}</td><td>{{h.hypothesis}}</td><td>{{h.findings}}</td><td>{% if h.case_id %}<a href="/cases/{{h.case_id}}">{{h.case_id}}</a>{% endif %}</td></tr>{% endfor %}</table>{% endblock %}

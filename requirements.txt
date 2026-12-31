@@ -1,0 +1,2 @@
+# Used by Azure App Service to install the app (see docs/azure.md). Local installs use pyproject.toml.
+.

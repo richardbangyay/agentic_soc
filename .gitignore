@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+.venv/
+.env
+*.db
+*.db-journal
+vendor/
+reports/out/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+.aegis-cache/
+showcase-data/
+.azure-demo-app
+.azure-labs/
+.enrollment/
+.deployed-version

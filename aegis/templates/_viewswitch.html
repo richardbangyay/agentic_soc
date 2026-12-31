@@ -1,0 +1,5 @@
+{# Switch between the plain-English and the technical case page. `current` is "exec" or "analyst". #}
+<div class="viewswitch" role="tablist" aria-label="Case view">
+<a role="tab" href="/cases/{{c.id}}" class="{{ 'on' if current == 'exec' }}" aria-selected="{{ 'true' if current == 'exec' else 'false' }}">Executive summary</a>
+<a role="tab" href="/cases/{{c.id}}?view=analyst" class="{{ 'on' if current == 'analyst' }}" aria-selected="{{ 'true' if current == 'analyst' else 'false' }}">Technical details</a>
+</div>

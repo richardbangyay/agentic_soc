@@ -1,0 +1,65 @@
+<group name="aegis,windows,">
+  <!-- Windows activity that Wazuh's standard rules miss, or score below level 5, which AegisIQ ignores.
+       Already covered well enough by the standard rules, so not repeated here: new accounts (60109), changes to the
+       Administrators group (60154), cleared logs (63103, 63104), Defender detections (62123), and encoded commands
+       that PowerShell itself starts (92057).
+       Wazuh keeps two backslashes in Windows paths; "\\+" below matches one or more. -->
+
+  <!-- Password guessing against one account. The standard rule 60204 needs 8 failures from one network address. -->
+  <rule id="100300" level="8" frequency="4" timeframe="180">
+    <if_matched_sid>60122</if_matched_sid>
+    <same_field>win.eventdata.targetUserName</same_field>
+    <description>AegisIQ: repeated failed sign-ins to the Windows account $(win.eventdata.targetUserName)</description>
+    <mitre>
+      <id>T1110.001</id>
+    </mitre>
+    <group>authentication_failures,pci_dss_10.2.4,nist_800_53_AC.7,nist_800_53_SI.4,</group>
+  </rule>
+
+  <rule id="100301" level="12" timeframe="300">
+    <if_group>authentication_success</if_group>
+    <if_matched_sid>100300</if_matched_sid>
+    <same_field>win.eventdata.targetUserName</same_field>
+    <description>AegisIQ: sign-in to the Windows account $(win.eventdata.targetUserName) after repeated failures</description>
+    <mitre>
+      <id>T1110.001</id>
+      <id>T1078.003</id>
+    </mitre>
+    <group>pci_dss_10.2.5,nist_800_53_AC.7,nist_800_53_SI.4,</group>
+  </rule>
+
+  <!-- Event 4698, which Windows records only when that audit setting is on. The standard rule (60228) gives every new task level 4. -->
+  <rule id="100302" level="10">
+    <if_sid>60228</if_sid>
+    <field name="win.eventdata.taskContent" type="pcre2">(?is)(Command|Arguments)\W+(gt;)?((?!/(Command|Arguments)).)*?(\\+(Users|ProgramData|Temp)\\+|%(temp|tmp|public|programdata|userprofile|appdata|localappdata)%)(?!((?!/(Command|Arguments)).)*?(Microsoft\\+OneDrive|Microsoft\\+Windows Defender)\\+)</field>
+    <description>AegisIQ: new scheduled task $(win.eventdata.taskName) uses a folder that any user can write to</description>
+    <mitre>
+      <id>T1053.005</id>
+    </mitre>
+    <group>nist_800_53_CM.3,nist_800_53_SI.4,</group>
+  </rule>
+
+  <!-- Sysmon event 13. The standard rules only score this when reg.exe or a script file is involved. -->
+  <rule id="100303" level="8">
+    <if_sid>92300</if_sid>
+    <field name="win.eventdata.details" type="pcre2">(?i)(\\+(Users|ProgramData|Temp)\\+(?!.*Microsoft\\+(OneDrive|Teams|EdgeUpdate)\\+)|%(temp|tmp|public|programdata|userprofile|appdata|localappdata)%|\b(powershell|pwsh|cmd|wscript|cscript|mshta|rundll32|regsvr32)(\.exe)?\b)</field>
+    <description>AegisIQ: new program set to start at sign-in from an unusual place: $(win.eventdata.details)</description>
+    <mitre>
+      <id>T1547.001</id>
+    </mitre>
+    <group>nist_800_53_CM.3,nist_800_53_SI.4,</group>
+  </rule>
+
+  <!-- Sysmon event 1. The standard rule 92057 only fires when PowerShell was started by PowerShell. -->
+  <rule id="100304" level="10">
+    <if_group>sysmon_event1</if_group>
+    <field name="win.eventdata.image" type="pcre2">(?i)\\+(powershell|pwsh)\.exe$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)\s[-/](e|ec|en[a-z]*)\s+\\*"?[A-Za-z0-9+/]{20,}</field>
+    <description>AegisIQ: PowerShell was started with a hidden (encoded) command</description>
+    <mitre>
+      <id>T1059.001</id>
+      <id>T1027.010</id>
+    </mitre>
+    <group>nist_800_53_SI.4,</group>
+  </rule>
+</group>

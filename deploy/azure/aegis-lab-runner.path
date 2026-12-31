@@ -1,0 +1,10 @@
+# Starts aegis-lab-runner.service when the Aegis console asks for a lab attack, iPad scenario or reset.
+[Unit]
+Description=Watch for Aegis lab control requests
+
+[Path]
+PathExistsGlob=/opt/aegis/lab-requests/*.request
+Unit=aegis-lab-runner.service
+
+[Install]
+WantedBy=multi-user.target
