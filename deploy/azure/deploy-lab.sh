@@ -27,6 +27,7 @@
 #   deploy/azure/deploy-lab.sh jamf          connect a customer's Jamf Pro (asks for the URL and API client)
 #   deploy/azure/deploy-lab.sh jamf-check [ID]  test the Jamf API client; jamf-off disconnects Jamf
 #   deploy/azure/deploy-lab.sh product NAME  show the console under another product name, e.g. ExampleIQ
+#   deploy/azure/deploy-lab.sh --lab laptop laptop open          put the "Add a device" page online
 #   deploy/azure/deploy-lab.sh --lab laptop laptop allow IP      let the laptop at that internet address connect
 #   deploy/azure/deploy-lab.sh --lab laptop laptop deny          close that access again
 #   deploy/azure/deploy-lab.sh --lab laptop laptop password      show the enrollment password for the sensor
@@ -323,6 +324,19 @@ CPU limit increase is approved, then run the same command again. Server billing 
         --protocol Tcp --direction Inbound --source-address-prefixes "$source" --destination-port-ranges "$@" -o none
     }
     case "${2:-status}" in
+      open)
+        # Computers join with a one-time code from the page and get their own key, so the port for joining with the
+        # password (1515) stays closed. Any network may reach the reporting port (1514); Wazuh ignores unknown computers.
+        need_running
+        remote enrollment-check || \
+          die "The enrollment password is not confirmed on, so nothing was opened. Run: $ME update"
+        remote laptop-settings || \
+          die "The laptop's monitoring settings did not load, so nothing was opened. Run: $ME refresh"
+        remote laptop-adding on || die "The Add a device page did not start, so nothing was opened."
+        allow_wazuh Internet 1514 8443
+        echo "Open: sensors can report from any network (port 1514). Joining needs a one-time code."
+        echo "Next: open https://$(host):8443 , sign in as admin and click Add a device. Close it with: $ME laptop deny"
+        ;;
       allow)
         IP="${3:-}"
         public_ipv4 "$IP" || die "Give the laptop's own internet address, for example: $ME laptop allow 24.48.0.1
@@ -339,6 +353,10 @@ To find it, open https://api.ipify.org in the laptop's browser. Addresses starti
         exists || die "The lab does not exist."
         az network nsg rule delete -g "$RG" --nsg-name "${VM}NSG" -n "$RULE" -o none
         echo "Closed: no laptop can start a connection to Wazuh."
+        if [[ "$(power)" == "VM running" ]]; then
+          allow_my_ip
+          remote laptop-adding off || echo "The Add a device page is still running, but nobody outside can reach it."
+        fi
         echo "A connection that is already open can last a while. To cut a laptop off now: $ME laptop remove NAME"
         ;;
       status)
@@ -352,7 +370,7 @@ To find it, open https://api.ipify.org in the laptop's browser. Addresses starti
       remove)
         [[ -n "${3:-}" ]] || die "Which laptop? $ME laptop status lists them."
         need_running; remote laptop-remove "$3" ;;
-      *) die "Use: laptop allow IP | deny | password | status | remove NAME" ;;
+      *) die "Use: laptop open | allow IP | deny | password | status | remove NAME" ;;
     esac
     ;;
   attack|ipad|reset|logins|update|refresh|add|remove|health|domain|jamf-check|jamf-off|viewonly|product)

@@ -21,13 +21,13 @@ jobs:
           df -h /
           docker version --format 'Docker {{.Server.Version}}'; docker compose version
           echo "Programs already using the lab's ports (normally none):"
-          sudo ss -Htlnp 'sport = :80 or sport = :443 or sport = :1514 or sport = :1515 or sport = :8080'
+          sudo ss -Htlnp 'sport = :80 or sport = :443 or sport = :1514 or sport = :1515 or sport = :8080 or sport = :8443'
       - name: Copy the code and settings to /opt/aegis
         run: |
           sudo mkdir -p /opt/aegis
           git archive HEAD | sudo tar -x -C /opt/aegis
           # GitHub's machine uses 127.0.0.2:443 itself, so the lab's website takes only 127.0.0.1 here.
-          sudo sed -i 's/"80:80", "443:443"/"127.0.0.1:80:80", "127.0.0.1:443:443"/' /opt/aegis/deploy/azure/lab-caddy-compose.yml
+          sudo sed -i 's/"80:80", "443:443", "8443:8443"/"127.0.0.1:80:80", "127.0.0.1:443:443", "127.0.0.1:8443:8443"/' /opt/aegis/deploy/azure/lab-caddy-compose.yml
           grep -q '127.0.0.1:443:443' /opt/aegis/deploy/azure/lab-caddy-compose.yml
           echo "ci-first" | sudo tee /opt/aegis/.deployed-version
           {
@@ -72,6 +72,42 @@ jobs:
           for _ in $(seq 1 30); do curl -fsS http://127.0.0.1:8080/login > /tmp/login && break; sleep 2; done
           grep -q 'Sign in · ExampleIQ' /tmp/login
           ! grep AegisIQ /tmp/login
+      - name: Add a computer with a one-time code from the AegisIQ Sensor (agentic_sensor, as it is on GitHub now)
+        run: |
+          cat > /tmp/add.sh <<'SH'
+          set -euo pipefail
+          lab() { bash /opt/aegis/deploy/azure/lab-server.sh "$@"; }
+          site=https://localhost:8443
+          curl() { command curl -k "$@"; }   # here the certificate is Caddy's own, not Let's Encrypt's
+          up() { for _ in $(seq 1 30); do curl -fsS $site/healthz >/dev/null 2>&1 && return; sleep 2; done; return 1; }
+          if curl -fsS $site/healthz; then echo "the page is on before anyone asked for it"; exit 1; fi
+          lab laptop-adding on
+          up
+          code="$(curl -fsS -u admin:ci -X POST $site/devices/add | grep -oE '/add/[A-Z0-9-]{14}<' | head -1 | tr -d '<')"
+          curl -fsS "$site$code/kit.zip" -o /tmp/kit.zip
+          unzip -l /tmp/kit.zip | grep deploy/windows-endpoint/install.ps1
+          unzip -l /tmp/kit.zip | grep deploy/wazuh/active-response/aegis-response.ps1
+          join() { curl -fsS -d "name=$1" "$site$code/join"; }
+          line="$(join CI-LAPTOP | python3 -c 'import json, sys; print(json.load(sys.stdin)["key"])')"
+          # The key the computer gets is the one Wazuh knows, and the computer is in the laptop group, and only there.
+          docker exec single-node-wazuh.manager-1 grep -qxF "$line" /var/ossec/etc/client.keys
+          docker exec single-node-wazuh.manager-1 /var/ossec/bin/agent_groups -s -i "${line%% *}" | tee /tmp/groups
+          grep -q windows-poc /tmp/groups
+          ! grep -q default /tmp/groups
+          if join CI-LAPTOP-2; then echo "a code worked twice"; exit 1; fi
+          # The same computer installed again takes its own place.
+          code="$(curl -fsS -u admin:ci -X POST $site/devices/add | grep -oE '/add/[A-Z0-9-]{14}<' | head -1 | tr -d '<')"
+          join CI-LAPTOP > /dev/null
+          test "$(docker exec single-node-wazuh.manager-1 grep -c ' CI-LAPTOP any ' /var/ossec/etc/client.keys)" = 1
+          lab laptop-remove CI-LAPTOP
+          lab add admin | tee /tmp/new-login   # a new console password is the page's new password too
+          up
+          test "$(curl -s -o /dev/null -w '%{http_code}' -u admin:ci $site/devices)" = 401
+          curl -fsS -o /dev/null -u "admin:$(awk '{print $3}' /tmp/new-login | tail -1)" $site/devices
+          lab laptop-adding off
+          if curl -fsS $site/healthz; then echo "the page is still on"; exit 1; fi
+          SH
+          sudo bash /tmp/add.sh
       - name: Isolate, release and reset for real
         run: |
           cat > /tmp/reset.sh <<'SH'

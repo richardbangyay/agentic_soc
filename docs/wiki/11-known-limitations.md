@@ -40,7 +40,9 @@ we know about.
 - **Settings scan findings are only listed on the Alerts page.** Nobody is told when a setting gets worse, for example
   from passed to failed, which can also be a sign of tampering.
 - **"Executed" means Wazuh accepted the action.** Only the lab reset waits for the computer to confirm it.
-- **The AegisIQ Sensor for Windows is not in this repository.** Response actions on Windows need its response script.
+- **The AegisIQ Sensor for Windows is in [agentic_sensor](https://github.com/richardbangyay/agentic_sensor).** Response actions on Windows need its response script.
+- **The laptop lab's ports 1514 and 8443 are open to every network** after `laptop open`. Wazuh ignores computers without a
+  key, and the page needs a sign-in or a one-time code.
 - **Few AegisIQ detection rules** so far: nine for computers (100100 to 100103, 100300 to 100304) and seven for Jamf iPads
   (100200 to 100206); the rest is Wazuh's standard ruleset.
 - **Triage accuracy** has only been measured on the labelled lab scenario, not on real alert volume.

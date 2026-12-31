@@ -5,3 +5,6 @@
 {$AEGIS_HOSTS} {
 	reverse_proxy aegis-console:8080
 }
+
+# The "Add a device" page on port 8443 of the same names, while it is on (lab-server.sh laptop-adding on).
+import /etc/caddy/extra/*.caddy

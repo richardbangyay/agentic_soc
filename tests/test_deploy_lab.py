@@ -31,6 +31,7 @@ echo "ssh $*" >> "$STUB_LOG"
 case "$*" in
   *enrollment-check*) exit "${STUB_CHECK:-0}" ;;
   *laptop-settings*) exit "${STUB_SETTINGS:-0}" ;;
+  *"laptop-adding on"*) exit "${STUB_ADDING:-0}" ;;
   *"tar -x"*|*"tee "*|*"install -m"*|*jamf-set*) cat > /dev/null ;;
 esac
 """
@@ -39,7 +40,7 @@ CURL = "#!/bin/sh\necho 203.0.113.9\n"
 COMMANDS = ["start", "stop", "attack", "ipad", "reset", "status", "health", "logins", "add bob", "remove bob",
             "viewonly list", "update", "refresh", "jamf-check", "jamf-off", "domain list", "product ExampleIQ",
             "wazuh", "always-on", "nightly-off", "delete"]
-LAPTOP_COMMANDS = ["laptop allow 24.48.0.1", "laptop deny", "laptop status", "laptop password",
+LAPTOP_COMMANDS = ["laptop open", "laptop allow 24.48.0.1", "laptop deny", "laptop status", "laptop password",
                    "laptop remove pc-1"]
 
 
@@ -157,6 +158,29 @@ def test_laptop_allow_opens_two_ports_to_one_address(lab):
     assert len(rule) == 1 and "--source-address-prefixes 24.48.0.1/32 --destination-port-ranges 1514 1515" in rule[0]
     check = next(i for i, c in enumerate(calls) if "enrollment-check" in c)
     assert check < calls.index(rule[0])
+
+
+def test_laptop_open_opens_reporting_and_the_page_but_not_joining_with_the_password(lab):
+    code, out, calls = lab("--lab laptop laptop open", STUB_RULE="0")
+    assert code == 0, out
+    rule = [c for c in calls if "rule create" in c and "wazuh-from-laptop" in c]
+    assert len(rule) == 1 and "--source-address-prefixes Internet --destination-port-ranges 1514 8443" in rule[0]
+    assert max(i for i, c in enumerate(calls) if "laptop-adding on" in c) < calls.index(rule[0])
+    assert ":8443" in out
+
+
+@pytest.mark.parametrize("broken", ["STUB_CHECK", "STUB_SETTINGS", "STUB_ADDING"])
+def test_laptop_open_opens_nothing_when_a_step_fails(lab, broken):
+    code, out, calls = lab("--lab laptop laptop open", **{broken: "1"})
+    assert code == 1 and "nothing was opened" in out
+    assert not [c for c in calls if "wazuh-from-laptop" in c]
+
+
+def test_laptop_deny_closes_the_port_and_turns_the_page_off(lab):
+    code, out, calls = lab("--lab laptop laptop deny")
+    assert code == 0, out
+    assert any("rule delete" in c and "wazuh-from-laptop" in c for c in calls)
+    assert any("laptop-adding off" in c for c in calls)
 
 
 def test_laptop_allow_needs_the_password_confirmed_on(lab):
