@@ -1,5 +1,6 @@
 # The "Add a device" page of the AegisIQ Sensor (github.com/richardbangyay/agentic_sensor), next to the lab's Wazuh server.
 # lab-server.sh laptop-adding puts that code in /opt/aegis-sensor, writes .sensor.env and starts this.
+name: aegis-sensor   # its own project, so stopping it can never touch Caddy, which lives in this folder too
 services:
   aegis-sensor:
     build: ${AEGIS_SENSOR_CODE:-/opt/aegis-sensor}

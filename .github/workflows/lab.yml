@@ -99,10 +99,10 @@ jobs:
           join CI-LAPTOP > /dev/null
           test "$(docker exec single-node-wazuh.manager-1 grep -c ' CI-LAPTOP any ' /var/ossec/etc/client.keys)" = 1
           lab laptop-remove CI-LAPTOP
-          lab add admin | tee /tmp/login   # a new console password is the page's new password too
+          lab add admin | tee /tmp/new-login   # a new console password is the page's new password too
           up
           test "$(curl -s -o /dev/null -w '%{http_code}' -u admin:ci $site/devices)" = 401
-          curl -fsS -o /dev/null -u "admin:$(awk '{print $3}' /tmp/login | tail -1)" $site/devices
+          curl -fsS -o /dev/null -u "admin:$(awk '{print $3}' /tmp/new-login | tail -1)" $site/devices
           lab laptop-adding off
           if curl -fsS $site/healthz; then echo "the page is still on"; exit 1; fi
           SH
