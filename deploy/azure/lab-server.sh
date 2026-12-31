@@ -21,6 +21,7 @@
 #   lab-server.sh product NAME    show the console under another product name, e.g. ExampleIQ
 #   lab-server.sh enrollment-check   succeed only if Wazuh refuses a computer without the enrollment password
 #   lab-server.sh laptop-settings    load the laptop's monitoring settings (deploy/wazuh/windows-agent.conf)
+#   lab-server.sh laptop-adding on|off   the "Add a device" page of the AegisIQ Sensor, on port 8443
 #   lab-server.sh laptop-password | laptop-status | laptop-remove NAME   enroll, list or forget a laptop
 # Every command also works from the Azure portal: the VM, then Run command, then RunShellScript,
 # with for example: bash /opt/aegis/deploy/azure/lab-server.sh add jane.doe
@@ -30,6 +31,10 @@ ENV="$ROOT/.env"
 AEGIS=(docker compose -f "$ROOT/deploy/aegis-compose.yml" -f "$ROOT/deploy/azure/lab-aegis-compose.yml"
        --env-file "$ENV")
 CADDY=(docker compose -f "$ROOT/deploy/azure/lab-caddy-compose.yml")
+SENSOR=(docker compose -f "$ROOT/deploy/azure/lab-sensor-compose.yml")
+SENSOR_CODE=/opt/aegis-sensor
+SENSOR_REPO=https://github.com/richardbangyay/agentic_sensor
+export AEGIS_SENSOR_CODE="$SENSOR_CODE"
 cd "$ROOT"
 # Baked into the AegisIQ image when it is built, so "status" can say which code is really running.
 AEGIS_BUILD_VERSION="$(cat "$ROOT/.deployed-version" 2>/dev/null || echo unknown)"
@@ -37,7 +42,7 @@ export AEGIS_BUILD_VERSION
 
 # One change at a time: the watchdog (lab-watchdog.sh) and these commands share a lock, because two of them starting
 # containers at once leaves the console created but not running. The lock ends with the script, however it ends.
-case "${1:-}" in setup|update|refresh|attack|reset|jamf-set|jamf-off|viewonly|add|remove|domain|product|laptop-remove|laptop-settings)
+case "${1:-}" in setup|update|refresh|attack|reset|jamf-set|jamf-off|viewonly|add|remove|domain|product|laptop-remove|laptop-settings|laptop-adding)
   exec 9>/run/aegis-lab.lock
   flock -w 600 9 || { echo "Another lab command is still running. Try again in a few minutes."; exit 1; } ;;
 esac
@@ -71,8 +76,43 @@ restart_aegis() {  # start the console and worker again, with the settings now i
     echo "$out" | tail -5; echo "AegisIQ did not restart. The watchdog tries again within 2 minutes; then check with: status"
     return 1
   }
+  # It shares the administrators' logins and the product name.
+  sensor_up || echo "The Add a device page did not restart."
 }
-caddy_up() { AEGIS_HOSTS="$(lab_hosts)" "${CADDY[@]}" up -d; }
+# The "Add a device" page answers on port 8443 of every lab name, so it uses the same certificates as the console.
+caddy_up() {
+  local extra="$ROOT/deploy/azure/caddy-extra" site="" hosts
+  hosts="$(lab_hosts)"
+  mkdir -p "$extra"
+  if sensor_on; then site="$(sed 's/,/:8443,/g; s/$/:8443/' <<<"$hosts") {
+	reverse_proxy aegis-sensor:8090
+}"; fi
+  if [[ "$(cat "$extra/sensor.caddy" 2>/dev/null || true)" == "$site" ]]; then
+    AEGIS_HOSTS="$hosts" "${CADDY[@]}" up -d
+  else
+    printf '%s\n' "$site" > "$extra/sensor.caddy"
+    AEGIS_HOSTS="$hosts" "${CADDY[@]}" up -d --force-recreate   # Caddy reads the file only when it starts
+  fi
+}
+
+sensor_on() { [[ "$(getenv AEGIS_SENSOR_PAGE || true)" == 1 ]]; }
+# Start the "Add a device" page if it is on. The lab administrators sign in to it with their console passwords.
+sensor_up() {
+  local admins pairs pair logins=""
+  sensor_on || return 0
+  admins=",$(getenv AEGIS_LAB_ADMINS || true),"
+  IFS=',' read -r -a pairs <<<"$(getenv AEGIS_ANALYSTS)"
+  for pair in "${pairs[@]:-}"; do
+    if [[ -n "$pair" && "$admins" == *",${pair%%:*},"* ]]; then logins="${logins:+$logins,}$pair"; fi
+  done
+  [[ -n "$logins" ]] || { echo "No lab administrator has a login, so the Add a device page can't start."; return 1; }
+  (umask 077; {
+    printf 'AEGIS_SENSOR_ADMINS=%s\nWAZUH_VERIFY_TLS=false\n' "$logins"
+    grep -E '^(WAZUH_API_USER|WAZUH_API_PASSWORD|AEGIS_IDLE_MINUTES|AEGIS_LAB_COMPUTERS|AEGIS_PRODUCT_NAME)=' "$ENV" || true
+  } > "$ROOT/.sensor.env.new")
+  mv "$ROOT/.sensor.env.new" "$ROOT/.sensor.env"
+  "${SENSOR[@]}" up -d
+}
 
 TODAY_SPEND="from datetime import UTC, datetime; from aegis.store import Store; \
 s = Store('/data/aegis.db'); k = 'spend_usd:' + datetime.now(UTC).date().isoformat()"
@@ -257,6 +297,29 @@ case "${1:-}" in
       setenv AEGIS_SCHEDULED_AGENTS 0
       restart_aegis
     fi
+    ;;
+  laptop-adding)
+    case "${2:-}" in
+      on)
+        say "Getting the AegisIQ Sensor from $SENSOR_REPO"
+        if [[ -d "$SENSOR_CODE/.git" ]]; then git -C "$SENSOR_CODE" pull -q --ff-only
+        else git clone -q --depth 1 "$SENSOR_REPO" "$SENSOR_CODE"; fi
+        # Without the settings file Docker can't even build, so make sure there is one.
+        [[ -f "$ROOT/.sensor.env" ]] || (umask 077; : > "$ROOT/.sensor.env")
+        "${SENSOR[@]}" build
+        setenv AEGIS_SENSOR_PAGE 1
+        sensor_up
+        caddy_up
+        echo "The Add a device page is on: https://$(lab_hosts | cut -d, -f1):8443"
+        ;;
+      off)
+        if [[ -f "$ROOT/.sensor.env" ]]; then "${SENSOR[@]}" down; fi
+        delenv AEGIS_SENSOR_PAGE
+        caddy_up
+        echo "The Add a device page is off."
+        ;;
+      *) echo "usage: laptop-adding on|off"; exit 1 ;;
+    esac
     ;;
   laptop-status) bash deploy/wazuh/enrollment.sh list ;;
   laptop-remove)

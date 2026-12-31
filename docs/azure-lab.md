@@ -109,6 +109,7 @@ must know the lab's enrollment password.
 
 | To do this | Run this |
 |---|---|
+| Put the **Add a device** page online and let sensors report from any network (once; replaces the next two) | `./deploy/azure/deploy-lab.sh --lab laptop laptop open` |
 | Let the laptop connect (find its address at https://api.ipify.org, on the laptop) | `./deploy/azure/deploy-lab.sh --lab laptop laptop allow 24.48.0.1` |
 | Show the enrollment password for the sensor's installer | `./deploy/azure/deploy-lab.sh --lab laptop laptop password` |
 | See the allowed address and the enrolled computers | `./deploy/azure/deploy-lab.sh --lab laptop laptop status` |
@@ -117,7 +118,10 @@ must know the lab's enrollment password.
 
 If the laptop moves to another network, run `laptop allow` with its new address; the old one is closed. These
 commands refuse to run on the prospect lab.
-The program for the laptop itself, the AegisIQ Sensor, is not in this repository.
+
+After `laptop open`, go to the lab's address with `:8443` at the end, sign in as `admin` with the console password and
+click **Add a device**. The page and the program for the laptop are the AegisIQ Sensor, from [agentic_sensor](https://github.com/richardbangyay/agentic_sensor).
+The server downloads its newest version each time you run `laptop open`. Some office networks block port 8443.
 
 ## Changing the product name
 

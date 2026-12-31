@@ -64,10 +64,12 @@ Or run the worker and console in containers: `docker compose -f deploy/aegis-com
 To monitor other Linux machines, install the Wazuh agent on them and copy `deploy/wazuh/active-response/aegis-response`
 into the agent's `active-response/bin` folder.
 
-**The AegisIQ Sensor is not in this repository.** It is the program for Windows computers: the installer, its Sysmon
+**The AegisIQ Sensor is in [agentic_sensor](https://github.com/richardbangyay/agentic_sensor).** It is the program for Windows computers: the installer, its Sysmon
 settings and the Windows response script. This repository holds the server side that a sensor reports to: the monitoring
 settings the server sends it (`deploy/wazuh/windows-agent.conf`), the Windows detection rules, and the approval queue.
-Approved actions on a Windows computer call `aegis-response.cmd` there, which the sensor provides.
+Approved actions on a Windows computer call `aegis-response.cmd` there, which the sensor provides. On an Azure lab,
+`deploy-lab.sh --lab laptop laptop open` puts the sensor's **Add a device** page online: see
+[docs/azure-lab.md](docs/azure-lab.md#connecting-the-laptop).
 
 ## Commands
 

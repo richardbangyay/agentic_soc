@@ -7,10 +7,13 @@ services:
     command: ["caddy", "run", "--config", "/etc/caddy/Caddyfile", "--adapter", "caddyfile"]
     environment:
       AEGIS_HOSTS: "${AEGIS_HOSTS:?set AEGIS_HOSTS}"
-    ports: ["80:80", "443:443"]
+    # 8443 is the "Add a device" page (lab-server.sh laptop-adding); Azure's firewall blocks it until "laptop open".
+    # AEGIS_WEB_BIND is empty except on GitHub's test machines, where another program holds part of port 443.
+    ports: ["${AEGIS_WEB_BIND:-}80:80", "${AEGIS_WEB_BIND:-}443:443", "${AEGIS_WEB_BIND:-}8443:8443"]
     volumes:
       - caddy-data:/data
       - ./lab-Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./caddy-extra:/etc/caddy/extra:ro   # written by lab-server.sh
     networks: [wazuh]
 networks:
   wazuh:

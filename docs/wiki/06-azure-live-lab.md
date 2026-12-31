@@ -73,9 +73,11 @@ without that mark, because the subscription also holds other projects named `aeg
 Azure and server commands instead of running them. `reset`, `update` and `delete` need the lab's name typed.
 Guide: [../azure-lab.md](../azure-lab.md#more-than-one-lab). Tests: `tests/test_deploy_lab.py`.
 
-**Laptop access** (laptop lab only): `laptop allow IP`, `deny`, `password`, `status`, `remove NAME`. `allow` opens
+**Laptop access** (laptop lab only): `laptop open`, `allow IP`, `deny`, `password`, `status`, `remove NAME`. `allow` opens
 TCP 1514 and 1515 to that one address, after the server confirms that Wazuh refuses a wrong enrollment password and has
-loaded the laptop's monitoring settings. The laptop's side, the AegisIQ Sensor, is not in this repository.
+loaded the laptop's monitoring settings. After the same checks, `open` runs the **Add a device** page of [agentic_sensor](https://github.com/richardbangyay/agentic_sensor)
+from `/opt/aegis-sensor` (`deploy/azure/lab-sensor-compose.yml`), serves it on port 8443 of the lab's addresses, and opens
+TCP 1514 and 8443 to every network; 1515 stays closed. Lab administrators sign in there with their console password.
 
 ## How it is built
 
