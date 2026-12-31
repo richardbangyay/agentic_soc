@@ -15,6 +15,5 @@ showcase-data/
 .azure-labs/
 .enrollment/
 .sensor.env
-deploy/azure/.env
 deploy/azure/caddy-extra/
 .deployed-version
